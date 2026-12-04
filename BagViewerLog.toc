@@ -1,4 +1,4 @@
-## Interface: 120105
+## Interface: 120107
 ## Title: BagViewerLog
 ## Notes: Modern bag replacement in the ViewerLog style
 ## Notes-frFR: Sac moderne au style ViewerLog
