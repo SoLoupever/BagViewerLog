@@ -76,6 +76,7 @@ ui\badges\Keystone.lua
 ui\badges\Tier.lua
 ui\badges\Reagent.lua
 ui\ItemButtons.lua
+ui\DropZone.lua
 ui\buttons\Guild.lua
 ui\buttons\History.lua
 ui\Sections.lua

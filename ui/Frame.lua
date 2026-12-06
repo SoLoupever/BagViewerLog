@@ -61,8 +61,9 @@ end
 -- ── Disposition ───────────────────────────────────────────────────
 function Layout()
     local contentH, usedW = Grid.Render(ns.Inventory.Get(), {
-        holding = ns.Cursor.GetItemID() ~= nil,
-        view    = ns.View.GetCurrent(),
+        holding  = ns.Cursor.GetItemID() ~= nil,
+        pickFree = ns.UI.DropZone.PickFree,
+        view     = ns.View.GetCurrent(),
     })
     content:SetHeight(contentH)
     -- La largeur suit la rangée la plus large (minimum du profil).
@@ -131,6 +132,7 @@ local function Build()
     _G["BagViewerLogFrame"] = frame
     frame:SetFrameStrata("HIGH")
     frame:EnableMouse(true)
+    ns.UI.DropZone.Attach(frame, function() return ns.Inventory.Get().free end)
     frame:Hide()
     table.insert(UISpecialFrames, "BagViewerLogFrame")
 

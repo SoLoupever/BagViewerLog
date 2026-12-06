@@ -91,6 +91,7 @@ local function Layout()
     SetTopChrome(tabs and TOP_CHROME + TAB_ROW_H or TOP_CHROME)
 
     OPTS.holding = ns.Cursor.GetItemID() ~= nil
+    OPTS.pickFree = ns.UI.DropZone.PickFree
     local contentH = Grid.Render(snap, OPTS)
     content:SetHeight(contentH)
     emptyText:SetShown(snap.numTabs == 0)
@@ -153,6 +154,10 @@ local function Build()
     frame:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", 0, 0)
     frame:SetFrameStrata("DIALOG")   -- au-dessus du chat (HIGH)
     frame:EnableMouse(true)
+    ns.UI.DropZone.Attach(frame, function()
+        local snap = curType and ns.Bank.Get(curType)
+        return snap and snap.free
+    end)
     frame:Hide()
     table.insert(UISpecialFrames, "BagViewerLogBankFrame")
 

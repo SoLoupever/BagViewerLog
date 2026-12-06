@@ -1,32 +1,32 @@
 local addonName, ns = ...
 
 -- Achat du prochain onglet de la banque affichée (personnage ou bataillon).
--- Même popup que Blizzard : CONFIRM_BUY_BANK_TAB -> C_Bank.PurchaseBankTab.
-
-local C = ns.UI.Colors
+-- Clic sécurisé sur le bouton d'achat Blizzard : la popup CONFIRM_BUY_BANK_TAB
+-- doit venir du code Blizzard, sinon PurchaseBankTab est refusé (taint).
+-- Le bouton Blizzard agit sur son type actif : actif seulement s'il correspond.
 
 ns.UI.RegisterWidget({
     id = "bankbuy", area = "bankbar", side = "right", order = 3,
     build = function(parent)
-        local b = ns.UI.Button(parent, 26, 26, "+")
+        local b = ns.UI.Button(parent, 26, 26, "+", "SecureActionButtonTemplate")
+        b:SetAttribute("type", "click")
+        b:RegisterForClicks("AnyUp", "AnyDown")
         local bankType
 
         local function Update()
-            local show = bankType ~= nil
+            local bf = _G.BankFrame
+            local target = bf and bf.BankPanel and bf.BankPanel.PurchaseTab
+            local show = target ~= nil and bankType ~= nil
                 and C_Bank.FetchBankLockedReason(bankType) == nil
                 and not C_Bank.HasMaxBankTabs(bankType)
             b:SetShown(show)
-            if show then
-                local can = C_Bank.CanPurchaseBankTab(bankType)
-                b:SetEnabled(can)
-                b:SetAlpha(can and 1 or 0.4)
-            end
+            if not show then return end
+            if not InCombatLockdown() then b:SetAttribute("clickbutton", target) end
+            local can = C_Bank.CanPurchaseBankTab(bankType) and bf:GetActiveBankType() == bankType
+            b:SetEnabled(can)
+            b:SetAlpha(can and 1 or 0.4)
         end
 
-        b:SetScript("OnClick", function()
-            if not bankType then return end
-            StaticPopup_Show("CONFIRM_BUY_BANK_TAB", nil, nil, { bankType = bankType })
-        end)
         b:HookScript("OnEnter", function(s)
             local data = bankType and C_Bank.FetchNextPurchasableBankTabData(bankType)
             GameTooltip:SetOwner(s, "ANCHOR_TOP")
