@@ -1,56 +1,66 @@
 local addonName, ns = ...
 
--- Menu Options : une case par option du registre (ui/options/Registry.lua).
+-- Menu Paramètres : coque à onglets. Les onglets viennent du registre
+-- (ui/options/Registry.lua) et ne sont construits qu'à leur première ouverture.
 
 local C = ns.UI.Colors
 
-local W, PAD = 320, 12
-local HEAD_H, ROW_H = 44, 44
-local BOX = 18
+local W, PAD = 440, 12
+local HEAD_H, TAB_H, TAB_GAP = 44, 26, 6
+local BODY_Y = HEAD_H + TAB_H + 8
 
 local frame
-local rows = {}
+local tabs = {}
+local current   -- id de l'onglet affiché (gardé à la réouverture)
 
-local function Refresh()
-    local list = ns.UI.GetOptions()
-    for i = 1, #list do
-        rows[i].check:SetShown(list[i].get() == true)
+local function PageHeight(def)
+    local h = def.height
+    return type(h) == "function" and h() or h
+end
+
+local function Mark()
+    for i = 1, #tabs do
+        local t = tabs[i]
+        local c = t.pageID == current and C.btnHoverBorder or C.btnBorder
+        t:SetBackdropBorderColor(c[1], c[2], c[3], 1)
+        t.selected = t.pageID == current
     end
 end
 
-local function CreateRow(def, i)
-    local r = CreateFrame("Button", nil, frame)
-    r:SetHeight(ROW_H)
-    r:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, -(HEAD_H + (i - 1) * ROW_H))
-    r:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PAD, -(HEAD_H + (i - 1) * ROW_H))
+local function Select(id)
+    current = id
+    for i, def in ipairs(ns.UI.GetOptionsPages()) do
+        local t = tabs[i]
+        if def.id == id then
+            local h = PageHeight(def)
+            frame:SetSize(W, BODY_Y + h)
+            if not t.page then
+                t.page = CreateFrame("Frame", nil, frame)
+                t.page:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -BODY_Y)
+                t.page:SetSize(W, h)
+                def.build(t.page)
+            end
+            t.page:SetSize(W, h)
+            t.page:Show()
+        elseif t.page then
+            t.page:Hide()
+        end
+    end
+    Mark()
+end
 
-    local box = ns.UI.Flat(r, "inner", "innerBorder")
-    box:SetSize(BOX, BOX)
-    box:SetPoint("TOPLEFT", 0, -4)
-
-    r.check = box:CreateTexture(nil, "ARTWORK")
-    r.check:SetPoint("TOPLEFT", 3, -3)
-    r.check:SetPoint("BOTTOMRIGHT", -3, 3)
-    r.check:SetColorTexture(C.accent[1], C.accent[2], C.accent[3], 1)
-
-    local label = r:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    label:SetPoint("TOPLEFT", box, "TOPRIGHT", 8, -2)
-    label:SetText(ns.L(def.labelKey))
-
-    local desc = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    desc:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -2)
-    desc:SetPoint("RIGHT", r, "RIGHT", 0, 0)
-    desc:SetJustifyH("LEFT")
-    desc:SetTextColor(C.textDim[1], C.textDim[2], C.textDim[3], 1)
-    desc:SetText(ns.L(def.descKey))
-
-    r:SetScript("OnClick", function()
-        def.set(not def.get())
-        Refresh()
+local function CreateTab(def, i, n)
+    local width = (W - PAD * 2 - (n - 1) * TAB_GAP) / n
+    local b = ns.UI.Button(frame, width, TAB_H, ns.L(def.labelKey))
+    b:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + (i - 1) * (width + TAB_GAP), -HEAD_H)
+    b.pageID = def.id
+    b:SetScript("OnLeave", function(s)
+        local c = s.selected and C.btnHoverBorder or C.btnBorder
+        s:SetBackdropColor(C.btnBg[1], C.btnBg[2], C.btnBg[3], C.btnBg[4])
+        s:SetBackdropBorderColor(c[1], c[2], c[3], 1)
     end)
-    r:SetScript("OnEnter", function() box:SetBackdropBorderColor(C.accent[1], C.accent[2], C.accent[3], 1) end)
-    r:SetScript("OnLeave", function() box:SetBackdropBorderColor(C.innerBorder[1], C.innerBorder[2], C.innerBorder[3], 1) end)
-    return r
+    b:SetScript("OnClick", function(s) Select(s.pageID) end)
+    return b
 end
 
 local function Build()
@@ -61,9 +71,6 @@ local function Build()
     _G["BagViewerLogOptions"] = frame
     table.insert(UISpecialFrames, "BagViewerLogOptions")
 
-    local list = ns.UI.GetOptions()
-    frame:SetSize(W, HEAD_H + #list * ROW_H + PAD)
-
     local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     title:SetPoint("TOP", 0, -16)
     title:SetTextColor(C.accent[1], C.accent[2], C.accent[3], 1)
@@ -73,20 +80,28 @@ local function Build()
     close:SetPoint("TOPRIGHT", -PAD, -10)
     close:SetScript("OnClick", function() frame:Hide() end)
 
-    for i = 1, #list do rows[i] = CreateRow(list[i], i) end
+    local pages = ns.UI.GetOptionsPages()
+    for i, def in ipairs(pages) do tabs[i] = CreateTab(def, i, #pages) end
+    current = current or pages[1].id
 
     frame:SetScript("OnShow", function(s)
         local bag = ns.UI.Frame.GetFrame()
         s:ClearAllPoints()
         if bag then s:SetPoint("TOPRIGHT", bag, "TOPLEFT", -8, -60)
         else s:SetPoint("CENTER") end
-        Refresh()
+        Select(current)
     end)
 end
 
-ns.On("OPTIONS_TOGGLE", function()
+-- pageID (optionnel) : ouvre directement cet onglet.
+ns.On("OPTIONS_TOGGLE", function(pageID)
     if not frame then Build() end
-    frame:SetShown(not frame:IsShown())
+    if frame:IsShown() and (not pageID or pageID == current) then
+        frame:Hide()
+        return
+    end
+    if pageID then current = pageID end
+    if frame:IsShown() then Select(current) else frame:Show() end
 end)
 
 ns.On("FRAME_HIDDEN", function()

@@ -35,7 +35,7 @@ local function Layout()
     tabBar.Update(tabs, ns.Guild.GetFilter())
     footer.Update()
 
-    local contentH = Grid.Render(snap, { holding = ns.Cursor.GetItemID() ~= nil, showCustom = false })
+    local contentH = Grid.Render(snap, { holding = ns.Cursor.GetItemID() ~= nil })
     content:SetHeight(contentH)
     emptyText:SetShown(not viewable)
     frame:SetHeight(math.min(contentH + TOP_CHROME + BOTTOM_CHROME, UIParent:GetHeight()))

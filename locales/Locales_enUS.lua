@@ -13,6 +13,9 @@ ns.locales["enUS"] = {
     BANK_TAB_ALL       = "All",
     BANK_MULTITAB      = "Multi tabs",
     BANK_MULTITAB_TIP  = "Shows all tabs at once, one section per tab.",
+    BANK_BUY_TAB_TIP   = "Buy a tab",
+    BANK_BUY_TAB_COST  = "Cost: %s",
+    BANK_BUY_TAB_NO_FUNDS = "Not enough gold",
     BANK_SORT_TIP_TITLE = "Sort bank",
     BANK_SORT_TIP_DESC = "Automatically arranges the tabs of the displayed bank.",
 
@@ -26,7 +29,6 @@ ns.locales["enUS"] = {
     GUILD_BLIZZARD_TIP   = "Log, info and tab purchase.",
     GUILD_BACK           = "Back to BagViewerLog",
 
-    MENU_BTN             = "Categories",
     MENU_TITLE           = "Categories",
     MENU_SUB             = "Subcategory",
     MENU_RENAME          = "Rename",
@@ -80,7 +82,8 @@ ns.locales["enUS"] = {
     VIEW_BAG_4         = "Bag 4",
     VIEW_REAGENT       = "Reagent bag",
 
-    OPTIONS_TITLE      = "Bag options",
+    OPTIONS_TITLE      = "Settings",
+    OPTIONS_TAB_GENERAL = "General",
     OPT_COMPACT        = "Compact bag",
     OPT_COMPACT_DESC   = "Shrinks slots, margins and the maximum bag height. Also enables the tab view in banks.",
 

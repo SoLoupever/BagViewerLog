@@ -37,7 +37,7 @@ local function Create(parent, height)
 
     h.count = h:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     h.count:SetPoint("LEFT", h.label, "RIGHT", 6, 0)
-    h.count:SetTextColor(C.textDim[1], C.textDim[2], C.textDim[3], 1)
+    h.count:SetTextColor(C.count[1], C.count[2], C.count[3], 1)
 
     h.line = h:CreateTexture(nil, "ARTWORK")
     h.line:SetHeight(1)

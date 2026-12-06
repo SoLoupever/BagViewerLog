@@ -13,6 +13,9 @@ ns.locales["frFR"] = {
     BANK_TAB_ALL       = "Tous",
     BANK_MULTITAB      = "Multi-onglets",
     BANK_MULTITAB_TIP  = "Affiche tous les onglets en même temps, une section par onglet.",
+    BANK_BUY_TAB_TIP   = "Acheter un onglet",
+    BANK_BUY_TAB_COST  = "Coût : %s",
+    BANK_BUY_TAB_NO_FUNDS = "Or insuffisant",
     BANK_SORT_TIP_TITLE = "Trier la banque",
     BANK_SORT_TIP_DESC = "Range automatiquement les onglets de la banque affichée.",
 
@@ -26,7 +29,6 @@ ns.locales["frFR"] = {
     GUILD_BLIZZARD_TIP   = "Journal, infos et achat d'onglet.",
     GUILD_BACK           = "Retour à BagViewerLog",
 
-    MENU_BTN             = "Catégories",
     MENU_TITLE           = "Catégories",
     MENU_SUB             = "Sous-catégorie",
     MENU_RENAME          = "Renommer",
@@ -80,7 +82,8 @@ ns.locales["frFR"] = {
     VIEW_BAG_4         = "Sac 4",
     VIEW_REAGENT       = "Sac à composants",
 
-    OPTIONS_TITLE      = "Options du sac",
+    OPTIONS_TITLE      = "Paramètres",
+    OPTIONS_TAB_GENERAL = "Général",
     OPT_COMPACT        = "Sac compact",
     OPT_COMPACT_DESC   = "Réduit les emplacements, les marges et la hauteur maximale du sac. Active aussi la vue par onglet en banque.",
 

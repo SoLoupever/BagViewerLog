@@ -48,7 +48,7 @@ local function Layout()
         charBtn:Show()
     end
 
-    local contentH = Grid.Render(snap, { holding = false, showCustom = false })
+    local contentH = Grid.Render(snap, { holding = false })
     content:SetHeight(contentH)
     emptyText:SetShown(snap.count == 0)
     frame:SetHeight(math.min(contentH + TOP_CHROME + BOTTOM_CHROME, UIParent:GetHeight()))

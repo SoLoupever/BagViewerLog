@@ -61,9 +61,8 @@ end
 -- ── Disposition ───────────────────────────────────────────────────
 function Layout()
     local contentH, usedW = Grid.Render(ns.Inventory.Get(), {
-        holding    = ns.Cursor.GetItemID() ~= nil,
-        showCustom = true,
-        view       = ns.View.GetCurrent(),
+        holding = ns.Cursor.GetItemID() ~= nil,
+        view    = ns.View.GetCurrent(),
     })
     content:SetHeight(contentH)
     -- La largeur suit la rangée la plus large (minimum du profil).

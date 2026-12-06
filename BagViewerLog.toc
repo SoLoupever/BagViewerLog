@@ -83,7 +83,6 @@ ui\PlusSlots.lua
 ui\CategoryGrid.lua
 ui\widgets\SearchBox.lua
 ui\widgets\SortButton.lua
-ui\widgets\MenuButton.lua
 ui\widgets\BagsButton.lua
 ui\widgets\OptionsButton.lua
 ui\widgets\ViewList.lua
@@ -94,6 +93,7 @@ ui\widgets\HistoryButton.lua
 ui\Frame.lua
 ui\bank\SortButton.lua
 ui\bank\MultiTabButton.lua
+ui\bank\BuyTabButton.lua
 ui\bank\MoneyFooter.lua
 ui\BankFrame.lua
 ui\guild\TabBar.lua
@@ -104,7 +104,8 @@ ui\history\CharMenu.lua
 ui\HistoryFrame.lua
 ui\menu\CategoryList.lua
 ui\menu\ItemList.lua
-ui\CategoryMenu.lua
+ui\options\General.lua
+ui\options\Categories.lua
 ui\OptionsMenu.lua
 ui\BagMenu.lua
 ui\BagBar.lua

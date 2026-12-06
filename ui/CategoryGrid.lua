@@ -31,7 +31,7 @@ function ns.UI.NewCategoryGrid(cfg)
     local BLOCK_TAIL, HEAD_TAIL, MIN_COLS, LABEL_MAX_W
 
     -- État du rendu en cours.
-    local collapsed, holding, showCustom, pickFree, bulk
+    local collapsed, holding, pickFree, bulk
     local y, usedW = 0, 0
     local headCtx, nHead = {}, 0  -- ctx des en-têtes : { def, list, kids, groups }
     local gathered = {}           -- entrées rassemblées au clic droit
@@ -297,7 +297,7 @@ function ns.UI.NewCategoryGrid(cfg)
     end
 
     local function Visible(def, count)
-        return count > 0 or (def.custom and showCustom) or (holding and not def.noAssign)
+        return count > 0 or (holding and not def.noAssign)
     end
 
     local function Flush()
@@ -307,7 +307,7 @@ function ns.UI.NewCategoryGrid(cfg)
     end
 
     -- snap = { groups, free, freeReagent }.
-    -- opts = { holding, showCustom, pickFree(free), view (ns.View, sinon catégories) }.
+    -- opts = { holding, pickFree(free), view (ns.View, sinon catégories) }.
     -- Renvoie la hauteur et la largeur utilisées.
     function G.Render(snap, opts)
         IB.Begin()
@@ -316,7 +316,7 @@ function ns.UI.NewCategoryGrid(cfg)
 
         collapsed = ns.Settings.Table("collapsed")
         holding = cfg.usePlus and opts.holding
-        showCustom, pickFree = opts.showCustom, opts.pickFree
+        pickFree = opts.pickFree
         y, usedW, nRun, nBlock, flowIdx, nHead = 0, 0, 0, 0, 0, 0
 
         -- Vue (ns.View) : catégories racines, enfants et regroupement.

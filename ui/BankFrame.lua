@@ -24,7 +24,7 @@ local typeBtns = {}
 local curType
 local topChrome = TOP_CHROME
 local EMPTY_SNAP = { groups = {}, free = {}, slots = {}, numTabs = 0 }
-local OPTS = { showCustom = false }
+local OPTS = {}
 
 local Refresh
 
@@ -132,8 +132,10 @@ Refresh = function()
     end
     for i = #types + 1, #typeBtns do typeBtns[i]:Hide() end
 
-    moneyFooter.Update(curType and ns.Bank.GetType(curType).bankType)
+    local bankType = curType and ns.Bank.GetType(curType).bankType
+    moneyFooter.Update(bankType)
     Layout()
+    ns.Fire("BANK_VIEWED", bankType)
 end
 
 -- ── Construction ──────────────────────────────────────────────────
