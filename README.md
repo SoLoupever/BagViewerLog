@@ -5,11 +5,10 @@
   <a href="https://discord.gg/2gfEKGAT46"><img src="https://media.forgecdn.net/attachments/description/1791933/description_420bb8f4-13e9-4cfb-bea4-d86bd5719d46.png" width="32%" alt="Discord"></a>
 </p>
 
-## English
+***
+![](https://media.forgecdn.net/attachments/description/1791933/description_56dc5cf6-e17d-479c-a016-6c21f8cf8273.png)
 
 **BagViewerLog – A Lightweight and Optimized Inventory Addon**
-
-undefined
 
 BagViewerLog is a lightweight, high-performance inventory addon designed to provide a clean and efficient way to manage your items.
 
@@ -17,7 +16,7 @@ Built with performance and usability in mind, it offers a smooth inventory exper
 
 Part of the **ViewerLog ecosystem**, BagViewerLog integrates with the ViewerLog database to provide a consistent and modular experience across your addons.
 
-Features:
+![](https://media.forgecdn.net/attachments/description/1791933/description_49b554a7-7417-4cee-a367-8aabbeafcf81.png)
 
 *   Optimized inventory management.
 *   Bag, bank and Warband storage support.
@@ -31,7 +30,7 @@ Features:
 
 ***
 
-## Français
+![](https://media.forgecdn.net/attachments/description/1791933/description_0e102b1d-ed69-4bc2-9aab-552ce5a8e376.png)
 
 **BagViewerLog – Un addon d'inventaire léger et ultra-optimisé**
 
@@ -41,7 +40,7 @@ Développé avec un accent particulier sur les performances et le confort d'util
 
 Faisant partie de l'**écosystème ViewerLog**, BagViewerLog s'intègre à la base de données ViewerLog afin de proposer une expérience cohérente et modulaire entre les différents addons.
 
-Fonctionnalités :
+![](https://media.forgecdn.net/attachments/description/1791933/description_181aff3d-027e-4438-a31c-c1793b57bcd2.png)
 
 *   Gestion optimisée de l'inventaire.
 *   Prise en charge des sacs, de la banque et de la banque de bataillon.
