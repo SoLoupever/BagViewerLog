@@ -46,6 +46,7 @@ modules\EquipSets.lua
 modules\Custom.lua
 modules\Order.lua
 modules\Compact.lua
+modules\Appearance.lua
 modules\CombinedBags.lua
 modules\BagFlags.lua
 modules\View.lua
@@ -67,6 +68,9 @@ ui\Metrics.lua
 ui\metrics\Standard.lua
 ui\metrics\Compact.lua
 ui\Skin.lua
+ui\Surface.lua
+ui\themes\BagViewerLog.lua
+ui\themes\Blizzard.lua
 ui\Registry.lua
 ui\options\Registry.lua
 ui\options\Compact.lua
@@ -107,6 +111,7 @@ ui\menu\CategoryList.lua
 ui\menu\ItemList.lua
 ui\options\General.lua
 ui\options\Categories.lua
+ui\options\Appearance.lua
 ui\OptionsMenu.lua
 ui\BagMenu.lua
 ui\BagBar.lua

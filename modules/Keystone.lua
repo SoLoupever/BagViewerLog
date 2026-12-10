@@ -19,13 +19,24 @@ function ns.Keystone.IsKeystone(entry)
     return v
 end
 
--- Clé du sac = celle du joueur : niveau en direct, sinon lien keystone:itemID:mapID:niveau.
+local LAST_BAG = Enum.BagIndex.ReagentBag
+local GetContainerItemLink = C_Container.GetContainerItemLink
+
+local seenBag, seenSlot, seenLevel   -- dernière clé affichée
+
+local function LevelFromLink(link)
+    local level = link and link:match("keystone:[^:]*:[^:]*:(%d+)")
+    return level and tonumber(level)
+end
+
+-- Niveau lu sur le lien en direct de l'emplacement, sinon sur celui de l'entrée.
 function ns.Keystone.GetLevel(entry)
     if not ns.Keystone.IsKeystone(entry) then return nil end
-    local level = C_MythicPlus.GetOwnedKeystoneLevel()
-    if level and level > 0 then return level end
-    level = entry.link and entry.link:match("keystone:%d+:%d+:(%d+)")
-    return level and tonumber(level)
+    local bag, slot = entry.bag, entry.slot
+    local link = bag and slot and bag <= LAST_BAG and GetContainerItemLink(bag, slot)
+    local level = LevelFromLink(link or entry.link)
+    if link then seenBag, seenSlot, seenLevel = bag, slot, level end
+    return level
 end
 
 -- Le niveau change sans vider l'emplacement : relance un rendu.
@@ -39,13 +50,42 @@ local function QueueRefresh()
     end)
 end
 
+local function HasKeystone(link)
+    return link and link:find("keystone:", 1, true)
+end
+
+local function LinkChanged()
+    return seenBag and LevelFromLink(GetContainerItemLink(seenBag, seenSlot)) ~= seenLevel
+end
+
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("ITEM_CHANGED")
+frame:RegisterEvent("BAG_UPDATE_DELAYED")
 frame:RegisterEvent("CHALLENGE_MODE_COMPLETED")
 frame:RegisterEvent("CHALLENGE_MODE_RESET")
-frame:SetScript("OnEvent", function(_, event, _, newLink)
-    if event == "ITEM_CHANGED" and not (newLink and newLink:find("keystone:", 1, true)) then return end
+frame:SetScript("OnEvent", function(_, event, prevLink, newLink)
+    if event == "ITEM_CHANGED" then
+        if not (HasKeystone(newLink) or HasKeystone(prevLink)) then return end
+    elseif event == "BAG_UPDATE_DELAYED" then
+        if not LinkChanged() then return end
+    end
     QueueRefresh()
+end)
+
+-- Sac ouvert : le lien peut changer sans événement (PNJ), d'où un contrôle léger.
+local ticker
+ns.On("INVENTORY_ACTIVE", function(on)
+    if ticker then
+        ticker:Cancel()
+        ticker = nil
+    end
+    if not on then
+        seenBag, seenSlot, seenLevel = nil, nil, nil
+        return
+    end
+    ticker = C_Timer.NewTicker(0.5, function()
+        if LinkChanged() then QueueRefresh() end
+    end)
 end)
 
 ns.RegisterCategory({

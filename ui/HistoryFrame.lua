@@ -56,13 +56,7 @@ end
 
 local function Build()
     frame = ns.UI.Flat(UIParent, "bg", "border")
-    frame:SetBackdrop({
-        bgFile   = "Interface\\Buttons\\WHITE8x8",
-        edgeFile = "Interface\\Buttons\\WHITE8x8",
-        edgeSize = 2,
-    })
-    frame:SetBackdropColor(C.bg[1], C.bg[2], C.bg[3], C.bg[4])
-    frame:SetBackdropBorderColor(C.border[1], C.border[2], C.border[3], C.border[4])
+    ns.UI.Surface(frame)
     _G["BagViewerLogHistoryFrame"] = frame
     frame:SetSize(FRAME_W, TOP_CHROME + BOTTOM_CHROME)
     frame:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", 0, 0)
