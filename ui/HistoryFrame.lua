@@ -59,7 +59,7 @@ local function Build()
     ns.UI.Surface(frame)
     _G["BagViewerLogHistoryFrame"] = frame
     frame:SetSize(FRAME_W, TOP_CHROME + BOTTOM_CHROME)
-    frame:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", 0, 0)
+    ns.UI.Movable.Attach(frame, "history", "BOTTOMLEFT", 0, 0)
     frame:SetFrameStrata("DIALOG")
     frame:EnableMouse(true)
     frame:Hide()

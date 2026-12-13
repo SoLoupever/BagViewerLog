@@ -76,6 +76,13 @@ function ns.RegisterRule(def)
     Invalidate()
 end
 
+function ns.UnregisterRule(category)
+    for i = #rules, 1, -1 do
+        if rules[i].id == category then table.remove(rules, i) end
+    end
+    Invalidate()
+end
+
 function ns.RegisterOverride(fn)
     overrides[#overrides + 1] = fn
 end

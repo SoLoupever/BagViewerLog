@@ -11,7 +11,7 @@ local IB = ns.UI.ItemButtons
 local M
 local frame, content, Grid, Layout
 local curW   -- largeur de grille appliquée
-local title, titleArea, toolbar, footer, scroll, sidebar
+local title, titleArea, toolbar, footer, scroll, sidebar, handle
 
 local function CurrentMetrics()
     return ns.UI.GetMetrics(ns.Compact.IsEnabled() and "compact" or "standard")
@@ -83,6 +83,7 @@ local function Apply()
     M = CurrentMetrics()
     curW = nil   -- recalculée au prochain Layout
     frame:SetWidth(M.frameW)
+    handle:SetHeight(M.titleH)
 
     title:ClearAllPoints()
     title:SetPoint("TOP", frame, "TOP", 0, -M.titleTextY)
@@ -130,8 +131,8 @@ local function Build()
     frame:Hide()
     table.insert(UISpecialFrames, "BagViewerLogFrame")
 
-    -- Collé en bas à droite ; la hauteur est fixée par Layout.
-    frame:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", 0, 0)
+    -- Par défaut collé en bas à droite ; la hauteur est fixée par Layout.
+    handle = ns.UI.Movable.Attach(frame, "bag", "BOTTOMRIGHT", 0, 0)
 
     title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     title:SetTextColor(C.accent[1], C.accent[2], C.accent[3], 1)

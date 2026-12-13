@@ -34,6 +34,15 @@ end
 
 ns.GetItemStatic = GetStatic
 
+-- Qualité du lien : la couleur du lien porte les bonus (amélioration), alors que
+-- la qualité par itemID est celle de base.
+local function LinkQuality(link)
+    if not link then return nil end
+    local q = link:match("^|cnIQ(%d+):")
+    if q then return tonumber(q) end
+    return C_Item.GetItemQualityByID(link)
+end
+
 -- Conteneurs virtuels (hors C_Container, ex. onglets du coffre de guilde) :
 -- bagID = ns.VBAG_BASE + index, au-dessus de tous les bagID Blizzard.
 ns.VBAG_BASE = 100
@@ -41,7 +50,7 @@ ns.VBAG_BASE = 100
 ns.HBAG_BASE = 1000
 
 -- Entrée de (bag, slot), objet (e = { id, count, link, quality?, locked? }) ou
--- vide (e = nil). quality / locked : fournis par les sources sans cache objet.
+-- vide (e = nil). quality / locked : repli pour les sources sans lien exploitable.
 -- Renvoie l'entrée et true si son contenu a changé.
 function ns.FillSlot(bag, slot, e)
     local perBag = pool[bag]
@@ -58,7 +67,8 @@ function ns.FillSlot(bag, slot, e)
     if e then
         local id, count, link = e.id, e.count, e.link
         local s = GetStatic(id)
-        local quality, locked = e.quality or s.quality, e.locked
+        local quality = (link and x.link == link and x.quality) or LinkQuality(link) or e.quality or s.quality
+        local locked = e.locked
         local changed = x.id ~= id or x.rawCount ~= count or x.link ~= link
                         or x.quality ~= quality or x.locked ~= locked
         x.id, x.count, x.rawCount, x.link = id, count, count, link

@@ -174,7 +174,7 @@ local function Build()
     ns.UI.Surface(frame)
     _G["BagViewerLogBankFrame"] = frame
     frame:SetSize(FRAME_W, TOP_CHROME + BOTTOM_CHROME)
-    frame:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", 0, 0)
+    ns.UI.Movable.Attach(frame, "bank", "BOTTOMLEFT", 0, 0)
     frame:SetFrameStrata("DIALOG")   -- au-dessus du chat (HIGH)
     frame:EnableMouse(true)
     ns.UI.DropZone.Attach(frame, function()

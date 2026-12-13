@@ -1,20 +1,21 @@
 local addonName, ns = ...
 
 -- Onglet Catégories : liste réordonnable (flèches, glisser-déposer), création,
--- renommage, suppression, et objets classés à la main dans la catégorie choisie.
+-- renommage, suppression, filtres (éditeur ui/menu/FilterEditor.lua) et objets
+-- classés à la main dans la catégorie choisie.
 -- Les catégories de base sont listées mais non modifiables. Saisie et
 -- confirmation : popups Blizzard GENERIC_INPUT_BOX / GENERIC_CONFIRMATION.
 
 local C = ns.UI.Colors
 
 local PAD, STEP = 12, 28
-local PAGE_H = 560
+local PAGE_H = 592
 local LIST_H = 8 * STEP
 local EMPTY = {}
 
 local page, list, items
 local selected
-local btnSub, btnRename, btnDelete, btnAddItem
+local btnSub, btnRename, btnDelete, btnFilter, btnAddItem
 local panelTitle, status, idBox
 
 local function Prompt(text, callback)
@@ -50,6 +51,9 @@ local function Refresh()
     SetEnabled(btnSub, def ~= nil and def.parent == nil)
     SetEnabled(btnRename, def ~= nil and def.custom == true)
     SetEnabled(btnDelete, def ~= nil and def.custom == true)
+    SetEnabled(btnFilter, def ~= nil and def.custom == true)
+    local n = selected and ns.Filter.Count(selected) or 0
+    btnFilter.label:SetText(n > 0 and ns.L("FILTER_BTN_FMT"):format(n) or ns.L("FILTER_BTN"))
     SetEnabled(btnAddItem, def ~= nil)
     panelTitle:SetText(def and ns.L("MENU_ITEMS_FMT"):format(ns.GetCategoryLabel(def))
                        or ns.L("MENU_SELECT_HINT"))
@@ -148,16 +152,22 @@ local function Build(p)
         })
     end)
 
+    btnFilter = ns.UI.Button(page, W - PAD * 2, 26, ns.L("FILTER_BTN"))
+    btnFilter:SetPoint("TOPLEFT", PAD, -346)
+    btnFilter:SetScript("OnClick", function()
+        if selected then ns.UI.FilterEditor.Toggle(selected, page) end
+    end)
+
     -- ── Objets classés à la main ──────────────────────────────────
     local sep = page:CreateTexture(nil, "ARTWORK")
     sep:SetHeight(1)
-    sep:SetPoint("TOPLEFT", PAD, -352)
-    sep:SetPoint("TOPRIGHT", -PAD, -352)
+    sep:SetPoint("TOPLEFT", PAD, -384)
+    sep:SetPoint("TOPRIGHT", -PAD, -384)
     sep:SetColorTexture(C.accentDim[1], C.accentDim[2], C.accentDim[3], 0.8)
 
     panelTitle = page:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    panelTitle:SetPoint("TOPLEFT", PAD, -362)
-    panelTitle:SetPoint("TOPRIGHT", -PAD, -362)
+    panelTitle:SetPoint("TOPLEFT", PAD, -394)
+    panelTitle:SetPoint("TOPRIGHT", -PAD, -394)
     panelTitle:SetJustifyH("LEFT")
     panelTitle:SetWordWrap(false)
     panelTitle:SetTextColor(C.textDim[1], C.textDim[2], C.textDim[3], 1)
@@ -166,7 +176,7 @@ local function Build(p)
         getItems = ns.Assign.GetItems,
         onRemove = ns.Assign.Clear,
     })
-    items.scroll:SetPoint("TOPLEFT", PAD, -384)
+    items.scroll:SetPoint("TOPLEFT", PAD, -416)
     items.scroll:SetPoint("BOTTOMRIGHT", -(PAD + 24), PAD + 54)
 
     status = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -188,6 +198,7 @@ local function Build(p)
     btnAddItem:SetScript("OnClick", AddItem)
 
     page:SetScript("OnShow", Refresh)
+    page:SetScript("OnHide", ns.UI.FilterEditor.Hide)
     for _, ev in ipairs({ "CATEGORIES_CHANGED", "ASSIGN_CHANGED", "INVENTORY_CHANGED" }) do
         ns.On(ev, function()
             if page:IsVisible() then Refresh() end

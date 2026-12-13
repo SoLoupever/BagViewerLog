@@ -46,7 +46,7 @@ local function Build()
     ns.UI.Surface(frame)
     _G["BagViewerLogGuildFrame"] = frame
     frame:SetSize(FRAME_W, TOP_CHROME + BOTTOM_CHROME)
-    frame:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", 0, 0)
+    ns.UI.Movable.Attach(frame, "guild", "BOTTOMLEFT", 0, 0)
     frame:SetFrameStrata("DIALOG")
     frame:EnableMouse(true)
     frame:Hide()
