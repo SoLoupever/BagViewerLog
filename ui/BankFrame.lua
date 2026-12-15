@@ -282,6 +282,7 @@ function ns.UI.Bank.Hide()
     if frame then frame:Hide() end
 end
 
-function ns.UI.Bank.IsShown()
-    return frame ~= nil and frame:IsShown()
+-- Construit le cadre sans l'afficher.
+function ns.UI.Bank.Preload()
+    if not frame then Build() end
 end

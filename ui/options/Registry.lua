@@ -1,8 +1,9 @@
 local addonName, ns = ...
 
 -- Registres du menu Paramètres.
--- Options (cases à cocher de l'onglet Général) :
---   def = { id, order, labelKey, descKey, get = function() -> bool, set = function(bool) }.
+-- Options (interrupteurs de l'onglet Général) :
+--   def = { id, order, labelKey, descKey, get = function() -> bool, set = function(bool),
+--           preview = function(box) (optionnel : dessine l'aperçu dans la case) }.
 -- Pages (onglets) :
 --   def = { id, order, labelKey, height = number | function() -> number,
 --           build = function(page) } ; build est appelé à la première ouverture,

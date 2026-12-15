@@ -3,8 +3,6 @@ local addonName, ns = ...
 -- Pied de banque : or déposé, dépôt / retrait (types qui le permettent : bataillon).
 -- ns.UI.BankMoneyFooter.New(parent, anchor) -> { Update(bankType) }.
 
-local PAD = 12
-
 local function Toggle(which, other, bankType)
     StaticPopup_Hide(other)
     if StaticPopup_Visible(which) then

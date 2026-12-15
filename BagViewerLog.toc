@@ -3,7 +3,7 @@
 ## Notes: Modern bag replacement in the ViewerLog style
 ## Notes-frFR: Sac moderne au style ViewerLog
 ## Author: SoLoup_ever
-## Version: 0.1.0
+## Version: 0.9.0
 ## RequiredDeps: ViewerLog, ViewerLog_Items
 ## IconTexture: Interface\AddOns\BagViewerLog\BVL_Logo.blp
 
@@ -17,6 +17,15 @@ core\Settings.lua
 ## ── LOCALISATION ─────────────────────────────────────────────────
 locales\Locales_frFR.lua
 locales\Locales_enUS.lua
+locales\Locales_deDE.lua
+locales\Locales_esES.lua
+locales\Locales_esMX.lua
+locales\Locales_itIT.lua
+locales\Locales_ptBR.lua
+locales\Locales_ruRU.lua
+locales\Locales_koKR.lua
+locales\Locales_zhCN.lua
+locales\Locales_zhTW.lua
 
 ## ── CATÉGORIES ────────────────────────────────────────────────────
 categories\Registry.lua
@@ -46,7 +55,9 @@ modules\EquipSets.lua
 modules\Custom.lua
 modules\Filter.lua
 modules\Order.lua
+modules\Share.lua
 modules\Compact.lua
+modules\Resize.lua
 modules\Appearance.lua
 modules\CombinedBags.lua
 modules\BagFlags.lua
@@ -75,6 +86,7 @@ ui\themes\BagViewerLog.lua
 ui\themes\Blizzard.lua
 ui\Registry.lua
 ui\options\Registry.lua
+ui\options\Kit.lua
 ui\options\Compact.lua
 ui\Badges.lua
 ui\badges\ItemLevel.lua
@@ -97,6 +109,7 @@ ui\widgets\CloseButton.lua
 ui\widgets\Money.lua
 ui\widgets\CharButton.lua
 ui\widgets\HistoryButton.lua
+ui\widgets\ResizeGrip.lua
 ui\Frame.lua
 ui\bank\SortButton.lua
 ui\bank\MultiTabButton.lua
@@ -112,6 +125,9 @@ ui\HistoryFrame.lua
 ui\menu\CategoryList.lua
 ui\menu\ItemList.lua
 ui\menu\FilterEditor.lua
+ui\menu\ShareDialog.lua
+ui\menu\DiscordDialog.lua
+ui\options\Discord.lua
 ui\options\General.lua
 ui\options\Categories.lua
 ui\options\Appearance.lua

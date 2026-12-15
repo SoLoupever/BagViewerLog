@@ -1,64 +1,74 @@
 local addonName, ns = ...
 
--- Onglet Général : une case par option du registre (ui/options/Registry.lua).
+-- Onglet Général : une carte par option du registre (ui/options/Registry.lua),
+-- aperçu optionnel à gauche, interrupteur à droite.
 
 local C = ns.UI.Colors
+local K = ns.UI.OptionsKit
 
-local PAD, ROW_H, BOX = 12, 50, 18
+local PAD, CARD_H, GAP, PREVIEW = 16, 84, 10, 56
 
 local rows = {}
 
 local function Refresh()
     local list = ns.UI.GetOptions()
     for i = 1, #list do
-        if rows[i] then rows[i].check:SetShown(list[i].get() == true) end
+        if rows[i] and rows[i].toggle then rows[i].toggle:SetOn(list[i].get() == true) end
     end
 end
 
-local function CreateRow(page, def, i)
-    local r = CreateFrame("Button", nil, page)
-    r:SetHeight(ROW_H)
-    r:SetPoint("TOPLEFT", page, "TOPLEFT", PAD, -(i - 1) * ROW_H)
-    r:SetPoint("TOPRIGHT", page, "TOPRIGHT", -PAD, -(i - 1) * ROW_H)
+local function CreateCard(page, def, i)
+    local r = ns.UI.Flat(page, "inner", "innerBorder")
+    r:SetHeight(CARD_H)
+    r:SetPoint("TOPLEFT", page, "TOPLEFT", PAD, -(i - 1) * (CARD_H + GAP))
+    r:SetPoint("TOPRIGHT", page, "TOPRIGHT", -PAD, -(i - 1) * (CARD_H + GAP))
 
-    local box = ns.UI.Flat(r, "inner", "innerBorder")
-    box:SetSize(BOX, BOX)
-    box:SetPoint("TOPLEFT", 0, -4)
+    local textX = 16
+    if def.preview then
+        local box = ns.UI.Flat(r, "bg", "innerBorder")
+        box:SetSize(PREVIEW, PREVIEW)
+        box:SetPoint("LEFT", 14, 0)
+        def.preview(box)
+        textX = 14 + PREVIEW + 16
+    end
 
-    r.check = box:CreateTexture(nil, "ARTWORK")
-    r.check:SetPoint("TOPLEFT", 3, -3)
-    r.check:SetPoint("BOTTOMRIGHT", -3, 3)
-    r.check:SetColorTexture(C.accent[1], C.accent[2], C.accent[3], 1)
+    -- action : bouton à la place de l'interrupteur
+    local right
+    if def.action then
+        right = K.Button(r, 110, 28, ns.L(def.actionKey), "primary")
+        right:SetScript("OnClick", def.action)
+    else
+        right = K.Toggle(r, function()
+            def.set(not def.get())
+            Refresh()
+        end)
+        r.toggle = right
+    end
+    right:SetPoint("RIGHT", -18, 0)
 
-    local label = r:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    label:SetPoint("TOPLEFT", box, "TOPRIGHT", 8, -2)
+    local label = r:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    label:SetPoint("TOPLEFT", textX, -16)
+    label:SetTextColor(C.text[1], C.text[2], C.text[3], 1)
     label:SetText(ns.L(def.labelKey))
 
-    local desc = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    desc:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -2)
-    desc:SetPoint("RIGHT", r, "RIGHT", 0, 0)
-    desc:SetJustifyH("LEFT")
-    desc:SetTextColor(C.textDim[1], C.textDim[2], C.textDim[3], 1)
-    desc:SetText(ns.L(def.descKey))
-
-    r:SetScript("OnClick", function()
-        def.set(not def.get())
-        Refresh()
-    end)
-    r:SetScript("OnEnter", function() box:SetBackdropBorderColor(C.accent[1], C.accent[2], C.accent[3], 1) end)
-    r:SetScript("OnLeave", function() box:SetBackdropBorderColor(C.innerBorder[1], C.innerBorder[2], C.innerBorder[3], 1) end)
+    local desc = K.Desc(r, ns.L(def.descKey))
+    desc:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -6)
+    desc:SetPoint("RIGHT", right, "LEFT", -18, 0)
     return r
 end
 
 ns.UI.RegisterOptionsPage({
     id = "general", order = 1, labelKey = "OPTIONS_TAB_GENERAL",
-    height = function() return #ns.UI.GetOptions() * ROW_H + PAD end,
+    height = function()
+        local n = #ns.UI.GetOptions()
+        return n * CARD_H + (n - 1) * GAP + PAD
+    end,
     build = function(page)
         local list = ns.UI.GetOptions()
-        for i = 1, #list do rows[i] = CreateRow(page, list[i], i) end
+        for i = 1, #list do rows[i] = CreateCard(page, list[i], i) end
         page:SetScript("OnShow", Refresh)
         Refresh()
-        -- Réglage modifié ailleurs : la case suit.
+        -- Réglage modifié ailleurs : l'interrupteur suit.
         ns.On("COMPACT_CHANGED", function()
             if page:IsVisible() then Refresh() end
         end)

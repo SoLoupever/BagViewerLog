@@ -2,7 +2,7 @@ local addonName, ns = ...
 
 -- Fond des fenêtres : registre de thèmes + application du thème et de l'opacité.
 -- def = { id, order, labelKey, backdrop = table SetBackdrop,
---         bg = {r,g,b}, border = {r,g,b} }.
+--         bg = {r,g,b}, border = {r,g,b}, accent = {r,g,b} (aperçu du menu) }.
 
 local themes, sorted = {}, nil
 local panels = {}

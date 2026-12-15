@@ -9,6 +9,7 @@ local addonName, ns = ...
 local PRIORITY = 15   -- après camelote grise (10), avant les catégories de base
 local SUB_STEP = 100
 local SETS = { "class", "sub", "slot", "quality" }
+local MAX_ILVL, MAX_NAME = 10000, 60
 
 local GetItemInfoInstant = C_Item.GetItemInfoInstant
 local GetItemNameByID = C_Item.GetItemNameByID
@@ -195,6 +196,32 @@ end
 function ns.Filter.SetName(catID, text)
     if not Editable(catID) then return end
     Edit(catID).name = strtrim(text or "")
+    Commit(catID)
+end
+
+-- Remplace tout le filtre depuis une table non fiable (import) : seuls les
+-- champs connus et bien typés sont gardés.
+function ns.Filter.Set(catID, src)
+    if not Editable(catID) or type(src) ~= "table" then return end
+    local f = {}
+    for _, k in ipairs(SETS) do
+        local set = type(src[k]) == "table" and src[k]
+        if set then
+            f[k] = {}
+            for key, on in pairs(set) do
+                local ok = on == true and (k == "slot"
+                    and type(key) == "string" and key:match("^INVTYPE_%u+$")
+                    or type(key) == "number")
+                if ok then f[k][key] = true end
+            end
+        end
+    end
+    for _, which in ipairs({ "ilvlMin", "ilvlMax" }) do
+        local v = src[which]
+        if type(v) == "number" and v >= 0 and v <= MAX_ILVL then f[which] = math.floor(v) end
+    end
+    if type(src.name) == "string" and #src.name <= MAX_NAME then f.name = strtrim(src.name) end
+    Store()[catID] = f
     Commit(catID)
 end
 

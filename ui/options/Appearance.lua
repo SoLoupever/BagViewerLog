@@ -1,84 +1,138 @@
 local addonName, ns = ...
 
--- Onglet Apparence : thème du fond et opacité (curseur en %).
+-- Onglet Apparence : cartes de thème avec aperçu, opacité du fond (curseur en %).
 
 local C = ns.UI.Colors
+local K = ns.UI.OptionsKit
 
-local PAD, BTN_H, GAP = 12, 26, 6
-local PAGE_H = 190
+local PAD, GAP = 16, 12
+local CARDS_Y, CARD_H, PREVIEW_H = 64, 112, 70
+local OPACITY_Y = CARDS_Y + CARD_H + 20
+local PAGE_H = OPACITY_Y + 100
+local CHECK = "Interface\\Buttons\\UI-CheckBox-Check"
 
-local themeBtns = {}
-local slider, valueText
+local cards = {}
+local slider, valueText, fill, sliderW
 
 local function MarkThemes()
     local cur = ns.Appearance.GetTheme()
-    for i = 1, #themeBtns do
-        local b = themeBtns[i]
+    for i = 1, #cards do
+        local b = cards[i]
         b.selected = b.themeID == cur
-        local c = b.selected and C.btnHoverBorder or C.btnBorder
-        b:SetBackdropBorderColor(c[1], c[2], c[3], 1)
+        local bg = b.selected and C.accentBg or C.inner
+        local bd = b.selected and C.accent or C.innerBorder
+        b:SetBackdropColor(bg[1], bg[2], bg[3], 1)
+        b:SetBackdropBorderColor(bd[1], bd[2], bd[3], 1)
+        b.check:SetShown(b.selected)
     end
+end
+
+local function ShowOpacity(v)
+    valueText:SetText(string.format(ns.L("APPEARANCE_PERCENT_FMT"), v))
+    fill:SetShown(v > 0)
+    if v > 0 then fill:SetWidth((sliderW - 2) * v / 100) end
 end
 
 local function Refresh()
     MarkThemes()
-    slider:SetValue(ns.Appearance.GetOpacity())
+    local v = ns.Appearance.GetOpacity()
+    slider:SetValue(v)
+    ShowOpacity(v)
 end
 
 local function Header(page, y, labelKey, descKey)
-    local label = page:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    label:SetPoint("TOPLEFT", page, "TOPLEFT", PAD, y)
-    label:SetText(ns.L(labelKey))
-    local desc = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    desc:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -2)
+    local label = K.Heading(page, ns.L(labelKey), true)
+    label:SetPoint("TOPLEFT", page, "TOPLEFT", PAD, -y)
+    local desc = K.Desc(page, ns.L(descKey))
+    desc:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -6)
     desc:SetPoint("RIGHT", page, "RIGHT", -PAD, 0)
-    desc:SetJustifyH("LEFT")
-    desc:SetTextColor(C.textDim[1], C.textDim[2], C.textDim[3], 1)
-    desc:SetText(ns.L(descKey))
     return label
 end
 
+-- Mini-fenêtre aux couleurs du thème.
+local function BuildPreview(card, def)
+    local pv = ns.UI.Flat(card, "bg", "border")
+    pv:SetBackdropColor(def.bg[1], def.bg[2], def.bg[3], 1)
+    pv:SetBackdropBorderColor(def.border[1], def.border[2], def.border[3], 1)
+    pv:SetPoint("TOPLEFT", 8, -8)
+    pv:SetPoint("TOPRIGHT", -8, -8)
+    pv:SetHeight(PREVIEW_H)
+
+    local ac = def.accent or C.accent
+    local bar = pv:CreateTexture(nil, "ARTWORK")
+    bar:SetSize(90, 5)
+    bar:SetPoint("TOP", 0, -10)
+    bar:SetColorTexture(ac[1], ac[2], ac[3], 1)
+
+    for i = 0, 7 do
+        local row, col = i < 5 and 0 or 1, i < 5 and i or i - 5
+        local slot = pv:CreateTexture(nil, "ARTWORK")
+        slot:SetSize(12, 12)
+        slot:SetPoint("TOPLEFT", 12 + col * 17, -28 - row * 17)
+        slot:SetColorTexture(ac[1], ac[2], ac[3], 0.3)
+    end
+end
+
 local function BuildThemes(page)
-    Header(page, -PAD, "APPEARANCE_THEME", "APPEARANCE_THEME_DESC")
+    Header(page, 0, "APPEARANCE_THEME", "APPEARANCE_THEME_DESC")
     local list = ns.UI.GetThemes()
     local n = #list
     local w = (page:GetWidth() - PAD * 2 - (n - 1) * GAP) / n
     for i, def in ipairs(list) do
-        local b = ns.UI.Button(page, w, BTN_H, ns.L(def.labelKey))
-        b:SetPoint("TOPLEFT", page, "TOPLEFT", PAD + (i - 1) * (w + GAP), -(PAD + 38))
+        local b = ns.UI.Flat(page, "inner", "innerBorder", "Button")
+        b:SetSize(w, CARD_H)
+        b:SetPoint("TOPLEFT", page, "TOPLEFT", PAD + (i - 1) * (w + GAP), -CARDS_Y)
         b.themeID = def.id
-        b:SetScript("OnLeave", function(s)
-            local c = s.selected and C.btnHoverBorder or C.btnBorder
-            s:SetBackdropColor(C.btnBg[1], C.btnBg[2], C.btnBg[3], C.btnBg[4])
-            s:SetBackdropBorderColor(c[1], c[2], c[3], 1)
+        BuildPreview(b, def)
+
+        local name = b:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        name:SetPoint("BOTTOMLEFT", 10, 10)
+        name:SetTextColor(C.text[1], C.text[2], C.text[3], 1)
+        name:SetText(ns.L(def.labelKey))
+
+        b.check = b:CreateTexture(nil, "OVERLAY")
+        b.check:SetSize(18, 18)
+        b.check:SetPoint("BOTTOMRIGHT", -8, 6)
+        b.check:SetTexture(CHECK)
+        b.check:SetVertexColor(C.accent[1], C.accent[2], C.accent[3], 1)
+
+        b:SetScript("OnEnter", function(s)
+            if not s.selected then s:SetBackdropBorderColor(C.btnHoverBorder[1], C.btnHoverBorder[2], C.btnHoverBorder[3], 1) end
         end)
+        b:SetScript("OnLeave", MarkThemes)
         b:SetScript("OnClick", function(s) ns.Appearance.SetTheme(s.themeID) end)
-        themeBtns[i] = b
+        cards[i] = b
     end
 end
 
 local function BuildSlider(page)
-    local label = Header(page, -(PAD + 86), "APPEARANCE_OPACITY", "APPEARANCE_OPACITY_DESC")
+    Header(page, OPACITY_Y, "APPEARANCE_OPACITY", "APPEARANCE_OPACITY_DESC")
 
-    valueText = page:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    valueText:SetPoint("TOPRIGHT", page, "TOPRIGHT", -PAD, -(PAD + 86))
+    valueText = page:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    valueText:SetPoint("TOPRIGHT", page, "TOPRIGHT", -PAD, -OPACITY_Y)
+    valueText:SetTextColor(C.accentLight[1], C.accentLight[2], C.accentLight[3], 1)
 
+    sliderW = page:GetWidth() - PAD * 2
     slider = ns.UI.Flat(page, "inner", "innerBorder", "Slider")
     slider:SetOrientation("HORIZONTAL")
-    slider:SetHeight(14)
-    slider:SetPoint("TOPLEFT", page, "TOPLEFT", PAD, -(PAD + 124))
-    slider:SetPoint("TOPRIGHT", page, "TOPRIGHT", -PAD, -(PAD + 124))
+    slider:SetSize(sliderW, 10)
+    slider:SetPoint("TOPLEFT", page, "TOPLEFT", PAD, -(OPACITY_Y + 66))
     slider:SetMinMaxValues(0, 100)
     slider:SetValueStep(5)
     slider:SetObeyStepOnDrag(true)
 
+    fill = slider:CreateTexture(nil, "ARTWORK")
+    fill:SetPoint("TOPLEFT", 1, -1)
+    fill:SetPoint("BOTTOMLEFT", 1, 1)
+    fill:SetColorTexture(C.primary[1], C.primary[2], C.primary[3], 1)
+
     local thumb = slider:CreateTexture(nil, "OVERLAY")
-    thumb:SetColorTexture(C.accent[1], C.accent[2], C.accent[3], 1)
-    thumb:SetSize(8, 20)
+    thumb:SetColorTexture(1, 1, 1, 1)
+    thumb:SetSize(10, 18)
     slider:SetThumbTexture(thumb)
 
     slider:SetScript("OnValueChanged", function(_, v, user)
-        valueText:SetText(string.format(ns.L("APPEARANCE_PERCENT_FMT"), v))
+        ShowOpacity(v)
         if user then ns.Appearance.SetOpacity(v) end
     end)
 end

@@ -3,7 +3,7 @@ local addonName, ns = ...
 -- Or du joueur (zone footer).
 
 ns.UI.RegisterWidget({
-    id = "money", area = "footer", side = "right", order = 1,
+    id = "money", area = "footer", side = "right", order = 2,
     build = function(parent)
         local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         fs:SetJustifyH("RIGHT")

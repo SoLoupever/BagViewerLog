@@ -61,3 +61,11 @@ if not hooked then
         if hooked then self:UnregisterAllEvents() end
     end)
 end
+
+-- Cadre construit hors de l'ouverture du coffre.
+local loader = CreateFrame("Frame")
+loader:RegisterEvent("PLAYER_LOGIN")
+loader:SetScript("OnEvent", function(self)
+    self:UnregisterAllEvents()
+    ns.UI.Guild.Preload()
+end)

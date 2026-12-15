@@ -35,6 +35,7 @@ function ns.Custom.Add(name, parent)
     list[#list + 1] = entry
     Register(entry, #list)
     ns.Fire("CATEGORIES_CHANGED")
+    return entry.id
 end
 
 function ns.Custom.Rename(id, name)

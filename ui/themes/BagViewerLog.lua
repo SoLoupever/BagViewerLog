@@ -11,5 +11,5 @@ ns.UI.RegisterTheme({
         edgeFile = "Interface\\Buttons\\WHITE8x8",
         edgeSize = 2,
     },
-    bg = C.bg, border = C.border,
+    bg = C.bg, border = C.border, accent = C.accent,
 })

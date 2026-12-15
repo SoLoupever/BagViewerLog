@@ -28,12 +28,23 @@ local function Offset(frame, point)
 end
 
 local HANDLE_H = 40
+local meta = setmetatable({}, { __mode = "k" })   -- frame -> { key, point }
+
+-- Mémorise la position actuelle (après un redimensionnement, par exemple).
+function ns.UI.Movable.Save(frame)
+    local m = meta[frame]
+    if not m then return end
+    local nx, ny = Offset(frame, m.point)
+    Store()[m.key] = { x = nx, y = ny }
+    Place(frame, m.point, nx, ny)
+end
 
 function ns.UI.Movable.Attach(frame, key, point, defX, defY, handleH)
     local pos = Store()[key]
     local x = type(pos) == "table" and tonumber(pos.x) or defX or 0
     local y = type(pos) == "table" and tonumber(pos.y) or defY or 0
     Place(frame, point, x, y)
+    meta[frame] = { key = key, point = point }
 
     frame:SetMovable(true)
     frame:SetClampedToScreen(true)
@@ -52,9 +63,7 @@ function ns.UI.Movable.Attach(frame, key, point, defX, defY, handleH)
         if not moving then return end
         moving = false
         frame:StopMovingOrSizing()
-        local nx, ny = Offset(frame, point)
-        Store()[key] = { x = nx, y = ny }
-        Place(frame, point, nx, ny)
+        ns.UI.Movable.Save(frame)
     end
 
     handle:SetScript("OnDragStart", function()

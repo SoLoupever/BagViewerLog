@@ -12,10 +12,6 @@ local open = false
 
 ns.Vendor = {}
 
-function ns.Vendor.IsOpen()
-    return open
-end
-
 -- Renvoie le nombre d'emplacements vendus.
 function ns.Vendor.Sell(list)
     local sold = 0
@@ -32,14 +28,14 @@ function ns.Vendor.Sell(list)
     return sold
 end
 
-ns.On("CATEGORY_CONTEXT", function(def, list)
+ns.On("CATEGORY_CONTEXT", function(_, list)
     if not open then return end
     if ns.Vendor.Sell(list) == 0 then
         UIErrorsFrame:AddExternalErrorMessage(ns.L("VENDOR_NOTHING"))
     end
 end)
 
-ns.On("CATEGORY_CONTEXT_TIP", function(tip, def)
+ns.On("CATEGORY_CONTEXT_TIP", function(tip)
     if open then
         tip:AddLine(ns.L("VENDOR_SELL_TIP"):format(MAX_SELL), 1, 1, 1, true)
     end

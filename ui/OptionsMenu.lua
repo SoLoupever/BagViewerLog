@@ -5,9 +5,10 @@ local addonName, ns = ...
 
 local C = ns.UI.Colors
 
-local W, PAD = 440, 12
-local HEAD_H, TAB_H, TAB_GAP = 44, 26, 6
-local BODY_Y = HEAD_H + TAB_H + 8
+local W, PAD = 640, 16
+local HEAD_H, TAB_H, TAB_GAP, BAR_PAD = 48, 28, 4, 4
+local BAR_Y = HEAD_H + 10
+local BODY_Y = BAR_Y + TAB_H + BAR_PAD * 2 + 14
 
 local frame
 local tabs = {}
@@ -18,12 +19,20 @@ local function PageHeight(def)
     return type(h) == "function" and h() or h
 end
 
+local function PaintTab(t, hover)
+    local sel = t.selected
+    local bg = sel and C.accentBg or C.inner
+    local bd = sel and C.accent or (hover and C.innerBorder or C.inner)
+    local tc = (sel or hover) and C.text or C.textDim
+    t:SetBackdropColor(bg[1], bg[2], bg[3], 1)
+    t:SetBackdropBorderColor(bd[1], bd[2], bd[3], 1)
+    t.label:SetTextColor(tc[1], tc[2], tc[3], 1)
+end
+
 local function Mark()
     for i = 1, #tabs do
-        local t = tabs[i]
-        local c = t.pageID == current and C.btnHoverBorder or C.btnBorder
-        t:SetBackdropBorderColor(c[1], c[2], c[3], 1)
-        t.selected = t.pageID == current
+        tabs[i].selected = tabs[i].pageID == current
+        PaintTab(tabs[i], false)
     end
 end
 
@@ -49,16 +58,13 @@ local function Select(id)
     Mark()
 end
 
-local function CreateTab(def, i, n)
-    local width = (W - PAD * 2 - (n - 1) * TAB_GAP) / n
-    local b = ns.UI.Button(frame, width, TAB_H, ns.L(def.labelKey))
-    b:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + (i - 1) * (width + TAB_GAP), -HEAD_H)
+local function CreateTab(bar, def, i, n)
+    local width = (W - PAD * 2 - BAR_PAD * 2 - (n - 1) * TAB_GAP) / n
+    local b = ns.UI.Button(bar, width, TAB_H, ns.L(def.labelKey))
+    b:SetPoint("TOPLEFT", bar, "TOPLEFT", BAR_PAD + (i - 1) * (width + TAB_GAP), -BAR_PAD)
     b.pageID = def.id
-    b:SetScript("OnLeave", function(s)
-        local c = s.selected and C.btnHoverBorder or C.btnBorder
-        s:SetBackdropColor(C.btnBg[1], C.btnBg[2], C.btnBg[3], C.btnBg[4])
-        s:SetBackdropBorderColor(c[1], c[2], c[3], 1)
-    end)
+    b:SetScript("OnEnter", function(s) PaintTab(s, true) end)
+    b:SetScript("OnLeave", function(s) PaintTab(s, false) end)
     b:SetScript("OnClick", function(s) Select(s.pageID) end)
     return b
 end
@@ -72,16 +78,26 @@ local function Build()
     table.insert(UISpecialFrames, "BagViewerLogOptions")
 
     local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    title:SetPoint("TOP", 0, -16)
-    title:SetTextColor(C.accent[1], C.accent[2], C.accent[3], 1)
+    title:SetPoint("TOP", 0, -15)
+    title:SetTextColor(C.text[1], C.text[2], C.text[3], 1)
     title:SetText(ns.L("OPTIONS_TITLE"))
 
-    local close = ns.UI.Button(frame, 26, 26, "X")
+    local close = ns.UI.Button(frame, 28, 28, "X")
     close:SetPoint("TOPRIGHT", -PAD, -10)
     close:SetScript("OnClick", function() frame:Hide() end)
 
+    local sep = frame:CreateTexture(nil, "ARTWORK")
+    sep:SetHeight(1)
+    sep:SetPoint("TOPLEFT", 0, -HEAD_H)
+    sep:SetPoint("TOPRIGHT", 0, -HEAD_H)
+    sep:SetColorTexture(C.innerBorder[1], C.innerBorder[2], C.innerBorder[3], 1)
+
     local pages = ns.UI.GetOptionsPages()
-    for i, def in ipairs(pages) do tabs[i] = CreateTab(def, i, #pages) end
+    local bar = ns.UI.Flat(frame, "inner", "innerBorder")
+    bar:SetPoint("TOPLEFT", PAD, -BAR_Y)
+    bar:SetPoint("TOPRIGHT", -PAD, -BAR_Y)
+    bar:SetHeight(TAB_H + BAR_PAD * 2)
+    for i, def in ipairs(pages) do tabs[i] = CreateTab(bar, def, i, #pages) end
     current = current or pages[1].id
 
     frame:SetScript("OnShow", function(s)

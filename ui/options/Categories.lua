@@ -1,22 +1,28 @@
 local addonName, ns = ...
 
--- Onglet Catégories : liste réordonnable (flèches, glisser-déposer), création,
--- renommage, suppression, filtres (éditeur ui/menu/FilterEditor.lua) et objets
--- classés à la main dans la catégorie choisie.
+-- Onglet Catégories : liste réordonnable à gauche (flèches, glisser-déposer,
+-- création) ; à droite la catégorie choisie : renommage, suppression, filtres
+-- (éditeur ui/menu/FilterEditor.lua) et objets classés à la main.
 -- Les catégories de base sont listées mais non modifiables. Saisie et
 -- confirmation : popups Blizzard GENERIC_INPUT_BOX / GENERIC_CONFIRMATION.
 
 local C = ns.UI.Colors
+local K = ns.UI.OptionsKit
 
-local PAD, STEP = 12, 28
-local PAGE_H = 592
-local LIST_H = 8 * STEP
+local PAD, COL_GAP, IP, STEP = 16, 16, 12, 28
+local LEFT_W = 286
+local FIELD_H = 28
+local LIST_Y, LIST_H = FIELD_H + 38, 9 * STEP
+local NEW_Y = LIST_Y + LIST_H + 12
+local ACTIONS_END = 62 + 3 * (FIELD_H + 6)   -- bas des trois lignes de boutons
+local BOX_H = NEW_Y + 18 + FIELD_H
+local PAGE_H = BOX_H + PAD
 local EMPTY = {}
 
 local page, list, items
 local selected
-local btnSub, btnRename, btnDelete, btnFilter, btnAddItem
-local panelTitle, status, idBox
+local btnSub, btnRename, btnDelete, btnFilter, btnAddItem, btnExport
+local panelName, countPill, status, idBox
 
 local function Prompt(text, callback)
     StaticPopup_Show("GENERIC_INPUT_BOX", nil, nil, {
@@ -55,8 +61,14 @@ local function Refresh()
     local n = selected and ns.Filter.Count(selected) or 0
     btnFilter.label:SetText(n > 0 and ns.L("FILTER_BTN_FMT"):format(n) or ns.L("FILTER_BTN"))
     SetEnabled(btnAddItem, def ~= nil)
-    panelTitle:SetText(def and ns.L("MENU_ITEMS_FMT"):format(ns.GetCategoryLabel(def))
-                       or ns.L("MENU_SELECT_HINT"))
+    SetEnabled(btnExport, def ~= nil and def.custom == true)
+
+    panelName:SetText(def and ns.GetCategoryLabel(def) or ns.L("MENU_SELECT_HINT"))
+    countPill:SetShown(def ~= nil)
+    if def then
+        local c = Count(selected)
+        countPill:SetText(ns.L(c == 1 and "MENU_COUNT_ONE" or "MENU_COUNT_FMT"):format(c))
+    end
 end
 
 local function AddItem()
@@ -73,25 +85,20 @@ local function AddItem()
     ns.Assign.Set(id, selected)
 end
 
-local function Label(text, point, x, y)
-    local fs = page:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    fs:SetPoint(point, x, y)
-    fs:SetText(text)
-    return fs
-end
+-- ── Colonne gauche : liste et création ────────────────────────────
+local function BuildLeft()
+    local search = ns.UI.EditBox(page, FIELD_H, 40)
+    search:SetPoint("TOPLEFT", PAD, 0)
+    search:SetWidth(LEFT_W)
+    search:SetScript("OnTextChanged", function(s) list.SetQuery(s:GetText()) end)
+    K.Placeholder(search, ns.L("MENU_SEARCH_PLACEHOLDER"))
 
-local function Build(p)
-    page = p
-    local W = page:GetWidth()
+    local hint = K.Desc(page, ns.L("MENU_HINT_ORDER"))
+    hint:SetPoint("TOPLEFT", PAD, -(FIELD_H + 6))
+    hint:SetWidth(LEFT_W)
 
-    local hint = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    hint:SetPoint("TOPLEFT", PAD, -4)
-    hint:SetTextColor(C.textDim[1], C.textDim[2], C.textDim[3], 1)
-    hint:SetText(ns.L("MENU_HINT_ORDER"))
-
-    -- ── Liste ─────────────────────────────────────────────────────
     list = ns.UI.NewCategoryList(page, {
-        width = W - PAD * 2 - 24, height = LIST_H,
+        width = LEFT_W - 24, height = LIST_H,
         getCount = Count,
         onSelect = function(id)
             selected = id
@@ -100,14 +107,15 @@ local function Build(p)
         onMove = ns.Order.Move,
         onDrop = ns.Order.MoveTo,
     })
-    list.scroll:SetPoint("TOPLEFT", PAD, -24)
+    list.scroll:SetPoint("TOPLEFT", PAD, -LIST_Y)
 
-    -- ── Création ──────────────────────────────────────────────────
-    Label(ns.L("MENU_NEW_LABEL"), "TOPLEFT", PAD, -258)
+    local head = K.Heading(page, ns.L("MENU_NEW_LABEL"))
+    head:SetPoint("TOPLEFT", PAD, -NEW_Y)
 
-    local newBox = ns.UI.EditBox(page, 26, 20)
-    newBox:SetPoint("TOPLEFT", PAD, -278)
-    newBox:SetPoint("TOPRIGHT", -(PAD + 108), -278)
+    local btnW = 88
+    local newBox = ns.UI.EditBox(page, FIELD_H, 20)
+    newBox:SetPoint("TOPLEFT", PAD, -(NEW_Y + 18))
+    newBox:SetWidth(LEFT_W - btnW - 8)
 
     local function AddCategory()
         local name = strtrim(newBox:GetText() or "")
@@ -117,30 +125,59 @@ local function Build(p)
         ns.Custom.Add(name)
     end
     newBox:SetScript("OnEnterPressed", AddCategory)
+    K.Placeholder(newBox, ns.L("MENU_NEW_PLACEHOLDER"))
 
-    local btnNew = ns.UI.Button(page, 100, 26, ns.L("MENU_ADD"))
-    btnNew:SetPoint("TOPRIGHT", -PAD, -278)
+    local btnNew = K.Button(page, btnW, FIELD_H, ns.L("MENU_ADD"), "primary")
+    btnNew:SetPoint("TOPLEFT", PAD + LEFT_W - btnW, -(NEW_Y + 18))
     btnNew:SetScript("OnClick", AddCategory)
+end
 
-    -- ── Actions sur la catégorie choisie ──────────────────────────
-    local third = (W - PAD * 2 - 12) / 3
+-- ── Colonne droite : catégorie choisie ────────────────────────────
+local function BuildRight()
+    local card = ns.UI.Flat(page, "inner", "innerBorder")
+    card:SetPoint("TOPLEFT", page, "TOPLEFT", PAD + LEFT_W + COL_GAP, 0)
+    card:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", -PAD, PAD)
 
-    btnSub = ns.UI.Button(page, third, 26, ns.L("MENU_SUB"))
-    btnSub:SetPoint("TOPLEFT", PAD, -314)
+    local sel = K.Desc(card, ns.L("MENU_SELECTED"))
+    sel:SetPoint("TOPLEFT", IP, -12)
+
+    countPill = K.Pill(card, true)
+    countPill:SetPoint("TOPRIGHT", -IP, -26)
+
+    panelName = card:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    panelName:SetPoint("TOPLEFT", IP, -28)
+    panelName:SetPoint("RIGHT", countPill, "LEFT", -8, 0)
+    panelName:SetJustifyH("LEFT")
+    panelName:SetWordWrap(false)
+    panelName:SetTextColor(C.text[1], C.text[2], C.text[3], 1)
+
+    -- Actions : deux colonnes.
+    local cardW = page:GetWidth() - PAD * 2 - LEFT_W - COL_GAP
+    local half = (cardW - IP * 2 - 6) / 2
+    local function Action(text, col, row, style)
+        local b = K.Button(card, half, FIELD_H, text, style)
+        b:SetPoint("TOPLEFT", IP + col * (half + 6), -(62 + row * (FIELD_H + 6)))
+        return b
+    end
+
+    btnSub = Action(ns.L("MENU_SUB"), 0, 0)
     btnSub:SetScript("OnClick", function()
         local parent = selected
         Prompt(ns.L("MENU_PROMPT_SUB"), function(name) ns.Custom.Add(name, parent) end)
     end)
 
-    btnRename = ns.UI.Button(page, third, 26, ns.L("MENU_RENAME"))
-    btnRename:SetPoint("TOPLEFT", PAD + third + 6, -314)
+    btnRename = Action(ns.L("MENU_RENAME"), 1, 0)
     btnRename:SetScript("OnClick", function()
         local id = selected
         Prompt(ns.L("MENU_PROMPT_RENAME"), function(name) ns.Custom.Rename(id, name) end)
     end)
 
-    btnDelete = ns.UI.Button(page, third, 26, ns.L("MENU_DELETE"))
-    btnDelete:SetPoint("TOPRIGHT", -PAD, -314)
+    btnFilter = Action(ns.L("FILTER_BTN"), 0, 1)
+    btnFilter:SetScript("OnClick", function()
+        if selected then ns.UI.FilterEditor.Toggle(selected, page) end
+    end)
+
+    btnDelete = Action(ns.L("MENU_DELETE"), 1, 1, "danger")
     btnDelete:SetScript("OnClick", function()
         local id = selected
         local def = id and ns.GetCategory(id)
@@ -152,53 +189,72 @@ local function Build(p)
         })
     end)
 
-    btnFilter = ns.UI.Button(page, W - PAD * 2, 26, ns.L("FILTER_BTN"))
-    btnFilter:SetPoint("TOPLEFT", PAD, -346)
-    btnFilter:SetScript("OnClick", function()
-        if selected then ns.UI.FilterEditor.Toggle(selected, page) end
+    -- Partage : export de la catégorie, import d'un texte collé.
+    btnExport = Action(ns.L("SHARE_EXPORT"), 0, 2)
+    btnExport:SetScript("OnClick", function()
+        local def = selected and ns.GetCategory(selected)
+        local text = def and ns.Share.Export(selected)
+        if text then ns.UI.ShareDialog.Export(ns.GetCategoryLabel(def), text) end
     end)
 
-    -- ── Objets classés à la main ──────────────────────────────────
-    local sep = page:CreateTexture(nil, "ARTWORK")
-    sep:SetHeight(1)
-    sep:SetPoint("TOPLEFT", PAD, -384)
-    sep:SetPoint("TOPRIGHT", -PAD, -384)
-    sep:SetColorTexture(C.accentDim[1], C.accentDim[2], C.accentDim[3], 0.8)
+    local btnImport = Action(ns.L("SHARE_IMPORT"), 1, 2)
+    btnImport:SetScript("OnClick", function()
+        ns.UI.ShareDialog.Import(function(text)
+            local id, cats, items = ns.Share.Import(text)
+            if not id then return false, ns.L(cats) end
+            selected = id
+            Refresh()
+            return true, ns.L("SHARE_OK_FMT"):format(cats, items)
+        end)
+    end)
 
-    panelTitle = page:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    panelTitle:SetPoint("TOPLEFT", PAD, -394)
-    panelTitle:SetPoint("TOPRIGHT", -PAD, -394)
-    panelTitle:SetJustifyH("LEFT")
-    panelTitle:SetWordWrap(false)
-    panelTitle:SetTextColor(C.textDim[1], C.textDim[2], C.textDim[3], 1)
+    -- Objets classés à la main.
+    local itemsHead = K.Heading(card, ns.L("MENU_ITEMS_TITLE"))
+    itemsHead:SetPoint("TOPLEFT", IP, -(ACTIONS_END + 8))
 
-    items = ns.UI.NewItemList(page, {
+    local box = ns.UI.Flat(card, "bg", "innerBorder")
+    box:SetPoint("TOPLEFT", IP, -(ACTIONS_END + 30))
+    box:SetPoint("BOTTOMRIGHT", -IP, IP + FIELD_H + 28)
+
+    items = ns.UI.NewItemList(card, {
         getItems = ns.Assign.GetItems,
         onRemove = ns.Assign.Clear,
     })
-    items.scroll:SetPoint("TOPLEFT", PAD, -416)
-    items.scroll:SetPoint("BOTTOMRIGHT", -(PAD + 24), PAD + 54)
+    items.scroll:SetPoint("TOPLEFT", box, "TOPLEFT", 6, -6)
+    items.scroll:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -28, 6)
 
-    status = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    status:SetPoint("BOTTOMLEFT", PAD, PAD + 34)
-    status:SetTextColor(1, 0.3, 0.3, 1)
+    -- Ajout par ID.
+    local addHead = K.Heading(card, ns.L("MENU_ADD_BY_ID"))
+    addHead:SetPoint("BOTTOMLEFT", IP, IP + FIELD_H + 8)
+
+    status = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    status:SetPoint("BOTTOMRIGHT", -IP, IP + FIELD_H + 8)
+    status:SetTextColor(C.danger[1], C.danger[2], C.danger[3], 1)
     status:Hide()
 
-    Label(ns.L("MENU_ITEM_ID"), "BOTTOMLEFT", PAD, PAD + 6)
-
-    idBox = ns.UI.EditBox(page, 26, 9)
-    idBox:SetNumeric(true)
-    idBox:SetPoint("BOTTOMLEFT", PAD + 90, PAD)
-    idBox:SetPoint("BOTTOMRIGHT", -(PAD + 156), PAD)
-    idBox:SetScript("OnEnterPressed", AddItem)
-    idBox:SetScript("OnTextChanged", function() status:Hide() end)
-
-    btnAddItem = ns.UI.Button(page, 148, 26, ns.L("MENU_ADD_ITEM"))
-    btnAddItem:SetPoint("BOTTOMRIGHT", -PAD, PAD)
+    btnAddItem = K.Button(card, 118, FIELD_H, ns.L("MENU_ADD_ITEM"))
+    btnAddItem:SetPoint("BOTTOMRIGHT", -IP, IP)
     btnAddItem:SetScript("OnClick", AddItem)
 
+    idBox = ns.UI.EditBox(card, FIELD_H, 9)
+    idBox:SetNumeric(true)
+    idBox:SetPoint("BOTTOMLEFT", IP, IP)
+    idBox:SetPoint("BOTTOMRIGHT", btnAddItem, "BOTTOMLEFT", -6, 0)
+    idBox:SetScript("OnEnterPressed", AddItem)
+    idBox:SetScript("OnTextChanged", function() status:Hide() end)
+    K.Placeholder(idBox, ns.L("MENU_ID_PLACEHOLDER"))
+end
+
+local function Build(p)
+    page = p
+    BuildLeft()
+    BuildRight()
+
     page:SetScript("OnShow", Refresh)
-    page:SetScript("OnHide", ns.UI.FilterEditor.Hide)
+    page:SetScript("OnHide", function()
+        ns.UI.FilterEditor.Hide()
+        ns.UI.ShareDialog.Hide()
+    end)
     for _, ev in ipairs({ "CATEGORIES_CHANGED", "ASSIGN_CHANGED", "INVENTORY_CHANGED" }) do
         ns.On(ev, function()
             if page:IsVisible() then Refresh() end

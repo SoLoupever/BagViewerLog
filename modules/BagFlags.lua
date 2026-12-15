@@ -34,7 +34,6 @@ end
 
 function ns.BagFlags.Set(bag, flag, on)
     C_Container.SetBagSlotFlag(bag, flag, on and true or false)
-    ns.Fire("BAGFLAGS_CHANGED", bag)
 end
 
 -- Premier filtre actif : { flag, key, icon } | nil.
@@ -56,7 +55,6 @@ function ns.BagFlags.SetIgnoreSort(bag, on)
     else
         C_Container.SetBagSlotFlag(bag, Flags.DisableAutoSort, on and true or false)
     end
-    ns.Fire("BAGFLAGS_CHANGED", bag)
 end
 
 function ns.BagFlags.GetIgnoreJunk(bag)
@@ -70,10 +68,4 @@ function ns.BagFlags.SetIgnoreJunk(bag, on)
     else
         C_Container.SetBagSlotFlag(bag, Flags.ExcludeJunkSell, on and true or false)
     end
-    ns.Fire("BAGFLAGS_CHANGED", bag)
 end
-
--- Le serveur confirme les changements (autre addon, menu Blizzard).
-local f = CreateFrame("Frame")
-f:RegisterEvent("BAG_SLOT_FLAGS_UPDATED")
-f:SetScript("OnEvent", function(_, _, bag) ns.Fire("BAGFLAGS_CHANGED", bag) end)

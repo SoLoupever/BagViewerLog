@@ -56,8 +56,9 @@ function ns.UI.NewCategoryGrid(cfg)
         if Plus then Plus.SetSize(SLOT) end
     end
 
-    function G.SetMetrics(m)
-        Apply(m)
+    -- cols : colonnes imposées (taille choisie), sinon celles du profil.
+    function G.SetMetrics(m, cols)
+        Apply(m, cols)
     end
 
     local function Toggle(key)

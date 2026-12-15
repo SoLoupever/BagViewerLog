@@ -11,11 +11,8 @@ local IB = ns.UI.ItemButtons
 local M
 local frame, content, Grid, Layout
 local curW   -- largeur de grille appliquée
+local fixedW, capH   -- largeur imposée et hauteur max (taille choisie, ns.Resize)
 local title, titleArea, toolbar, footer, scroll, sidebar, handle
-
-local function CurrentMetrics()
-    return ns.UI.GetMetrics(ns.Compact.IsEnabled() and "compact" or "standard")
-end
 
 -- ── Zones de widgets ──────────────────────────────────────────────
 -- "right" : de la droite vers la gauche. "left" : de la gauche vers la droite ;
@@ -67,7 +64,7 @@ function Layout()
     })
     content:SetHeight(contentH)
     -- La largeur suit la rangée la plus large (minimum du profil).
-    local w = math.min(math.max(usedW, M.minContentW), M.contentW)
+    local w = fixedW or math.min(math.max(usedW, M.minContentW), M.contentW)
     if w ~= curW then
         curW = w
         content:SetWidth(w)
@@ -75,14 +72,18 @@ function Layout()
     end
     -- La fenêtre suit le contenu, plafonnée (profil, écran).
     frame:SetHeight(math.min(math.max(contentH + M.topChrome + M.bottomChrome, M.minHeight or 0),
-                             M.maxHeight or math.huge, UIParent:GetHeight()))
+                             capH or math.huge, UIParent:GetHeight()))
 end
 
 -- Pose les zones selon le profil courant (construction, changement de mode).
 local function Apply()
-    M = CurrentMetrics()
+    M = ns.UI.CurrentMetrics()
+    local cols, maxH = ns.Resize.Get(M.id)
+    cols = cols and math.max(M.fitCols, cols) or nil
+    fixedW = cols and (cols * M.slot + (cols - 1) * M.gap) or nil
+    capH = maxH or M.maxHeight
     curW = nil   -- recalculée au prochain Layout
-    frame:SetWidth(M.frameW)
+    frame:SetWidth(M.bodyX + (fixedW or M.contentW) + M.scrollW + M.pad)
     handle:SetHeight(M.titleH)
 
     title:ClearAllPoints()
@@ -105,7 +106,7 @@ local function Apply()
     scroll:ClearAllPoints()
     scroll:SetPoint("TOPLEFT",     frame, "TOPLEFT",     M.bodyX, -M.topChrome)
     scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(M.pad + M.scrollW), M.bottomChrome)
-    content:SetWidth(M.contentW)
+    content:SetWidth(fixedW or M.contentW)
 
     sidebar:SetShown(M.sideW > 0)
     if M.sideW > 0 then
@@ -117,7 +118,7 @@ local function Apply()
 
     ns.View.SetEnabled(M.views)
 
-    Grid.SetMetrics(M)
+    Grid.SetMetrics(M, cols)
 end
 
 -- ── Construction (à la première ouverture) ────────────────────────
@@ -180,10 +181,12 @@ local function Build()
     ns.On("INVENTORY_CHANGED", function()
         if frame:IsShown() then Layout() end
     end)
-    ns.On("COMPACT_CHANGED", function()
+    local function Reapply()
         Apply()
         if frame:IsShown() then Layout() end
-    end)
+    end
+    ns.On("COMPACT_CHANGED", Reapply)
+    ns.On("RESIZE_CHANGED", Reapply)
     -- Le rendu suit : VIEW_CHANGED reconstruit l'inventaire (INVENTORY_CHANGED).
     ns.On("VIEW_CHANGED", function()
         scroll:SetVerticalScroll(0)
@@ -212,8 +215,4 @@ end
 
 function ns.UI.Frame.IsShown()
     return frame ~= nil and frame:IsShown()
-end
-
-function ns.UI.Frame.Toggle()
-    if ns.UI.Frame.IsShown() then ns.UI.Frame.Hide() else ns.UI.Frame.Show() end
 end

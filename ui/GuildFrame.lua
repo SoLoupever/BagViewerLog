@@ -119,13 +119,14 @@ function ns.UI.Guild.Show()
     frame:Show()
 end
 
+-- Construit le cadre sans l'afficher.
+function ns.UI.Guild.Preload()
+    if not frame then Build() end
+end
+
 -- keep : masque la vue sans fermer l'interaction (passage au cadre Blizzard).
 function ns.UI.Guild.Hide(keep)
     if not frame then return end
     keepInteraction = keep and frame:IsShown() or false
     frame:Hide()
-end
-
-function ns.UI.Guild.IsShown()
-    return frame ~= nil and frame:IsShown()
 end

@@ -6,6 +6,7 @@ local addonName, ns = ...
 local profiles = {}
 
 function ns.UI.RegisterMetrics(id, m)
+    m.id           = id
     m.sideW        = m.sideW or 0
     m.contentW     = m.cols * m.slot + (m.cols - 1) * m.gap
     -- Largeur minimale de la grille quand le cadre s'adapte au contenu.
@@ -21,4 +22,9 @@ end
 
 function ns.UI.GetMetrics(id)
     return profiles[id] or profiles.standard
+end
+
+-- Profil actif (mode compact ou standard).
+function ns.UI.CurrentMetrics()
+    return ns.UI.GetMetrics(ns.Compact.IsEnabled() and "compact" or "standard")
 end

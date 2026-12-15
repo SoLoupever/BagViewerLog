@@ -32,8 +32,6 @@ local function GetStatic(id)
     return s
 end
 
-ns.GetItemStatic = GetStatic
-
 -- Qualité du lien : la couleur du lien porte les bonus (amélioration), alors que
 -- la qualité par itemID est celle de base.
 local function LinkQuality(link)

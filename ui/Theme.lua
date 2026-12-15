@@ -22,4 +22,12 @@ ns.UI.Colors = {
     btnText        = { 0.70, 0.88, 0.45 },
     btnHoverBg     = { 0.10, 0.09, 0.06, 1 },
     btnHoverBorder = { 0.62, 0.35, 0.86, 1 },
+
+    accentBg    = { 0.18, 0.15, 0.30, 1 },
+    accentLight = { 0.78, 0.65, 0.98 },
+    gold        = { 0.96, 0.78, 0.30 },
+    primary      = { 0.48, 0.30, 0.92, 1 },
+    primaryHover = { 0.58, 0.40, 1.00, 1 },
+    danger       = { 1.00, 0.50, 0.50 },
+    dangerBorder = { 0.50, 0.22, 0.25, 1 },
 }

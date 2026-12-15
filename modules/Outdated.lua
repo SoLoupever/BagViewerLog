@@ -3,10 +3,12 @@ local addonName, ns = ...
 -- Arme / armure d'une extension antérieure à celle du niveau du perso = camelote.
 -- Niveau 80 -> objets TWW conservés, niveau 70 -> Dragonflight, etc.
 -- Hors règle : invendables (hasNoValue), artefacts, héritages, objets d'ensemble
--- d'équipement (priorité).
+-- d'équipement (priorité), pièces au moins aussi hautes que la plus faible portée.
 
 local GetItemInfo = C_Item.GetItemInfo
 local GetContainerItemInfo = C_Container.GetContainerItemInfo
+local GetDetailedItemLevelInfo = C_Item.GetDetailedItemLevelInfo
+local GetInventoryItemLink = GetInventoryItemLink
 local EXPANSION_INDEX = 15   -- expansionID dans les retours de GetItemInfo
 
 local CLASSES = {
@@ -21,6 +23,7 @@ local answered = {}         -- itemID -> true (le client a déjà répondu)
 local NO_INFO = math.huge   -- données introuvables : jamais camelote
 local refreshQueued = false
 local noValue = {}          -- itemID -> true si le marchand ne le rachète pas
+local equippedFloor         -- nil = à recalculer, false = rien de porté
 
 local frame = CreateFrame("Frame")
 local listening = false
@@ -69,6 +72,25 @@ local function Unsellable(item)
     return v
 end
 
+-- Plus bas niveau d'objet porté (hors chemise/tabard). nil = inconnu.
+local function EquippedFloor()
+    if equippedFloor == nil then
+        local low
+        for slot = INVSLOT_FIRST_EQUIPPED, INVSLOT_LAST_EQUIPPED do
+            if slot ~= INVSLOT_BODY and slot ~= INVSLOT_TABARD then
+                local link = GetInventoryItemLink("player", slot)
+                if link then
+                    local lvl = GetDetailedItemLevelInfo(link)
+                    if not lvl then return nil end   -- données pas prêtes : on réessaiera
+                    if not low or lvl < low then low = lvl end
+                end
+            end
+        end
+        equippedFloor = low or false
+    end
+    return equippedFloor or nil
+end
+
 ns.RegisterRule({
     category = "junk", priority = 58,
     match = function(item)
@@ -79,11 +101,17 @@ ns.RegisterRule({
         local min = MinExpansion()
         if not min then return false end
         local e = Expansion(item.id)
-        return e ~= nil and e < min and not Unsellable(item)
+        if e == nil or e >= min or Unsellable(item) then return false end
+        -- expansionID peut être en retard sur l'objet : le niveau d'objet tranche.
+        local IL = ns.ItemLevel
+        local lvl = IL and IL.Get(item)
+        local floor = EquippedFloor()
+        return lvl ~= nil and floor ~= nil and lvl < floor
     end,
 })
 
 frame:RegisterEvent("PLAYER_LEVEL_UP")
+frame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 
 -- Un seul rafraîchissement pour toutes les réponses d'une même rafale.
 local function QueueRefresh()
@@ -99,6 +127,9 @@ frame:SetScript("OnEvent", function(_, event, arg)
     if event == "PLAYER_LEVEL_UP" then
         minExpansion = GetExpansionForLevel(arg)
         ns.Fire("CATEGORIES_CHANGED")
+    elseif event == "PLAYER_EQUIPMENT_CHANGED" then
+        equippedFloor = nil
+        QueueRefresh()
     elseif pending[arg] then
         pending[arg] = nil
         answered[arg] = true

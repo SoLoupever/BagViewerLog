@@ -225,10 +225,6 @@ function ns.Search.Set(text)
     ns.Fire("SEARCH_CHANGED", query)
 end
 
-function ns.Search.Clear()
-    ns.Search.Set("")
-end
-
 -- Emplacement vide ou recherche vide : toujours visible.
 function ns.Search.Matches(entry)
     local n = #terms

@@ -13,6 +13,14 @@ function ns.Assign.Set(itemID, catID)
     ns.Fire("ASSIGN_CHANGED")
 end
 
+-- Classe plusieurs objets d'un coup (un seul événement).
+function ns.Assign.SetMany(itemIDs, catID)
+    if #itemIDs == 0 then return end
+    local store = Store()
+    for i = 1, #itemIDs do store[itemIDs[i]] = catID end
+    ns.Fire("ASSIGN_CHANGED")
+end
+
 function ns.Assign.Clear(itemID)
     Store()[itemID] = nil
     ns.Fire("ASSIGN_CHANGED")

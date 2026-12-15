@@ -13,7 +13,7 @@ local SetItemButtonDesaturated = SetItemButtonDesaturated
 
 local CONTAINER = {
     container = true,
-    create = function(parent, bag, slot)
+    create = function(parent, _, slot)
         local btn = CreateFrame("ItemButton", nil, parent, "ContainerFrameItemButtonTemplate")
         btn:SetID(slot)
         -- Pas de SetBagID : Blizzard lit le bagID du parent (écrire un champ = taint).

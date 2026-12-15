@@ -3,7 +3,6 @@ local addonName, ns = ...
 -- Pied du cadre de guilde : or du coffre, dépôt / retrait, accès au cadre Blizzard.
 -- ns.UI.GuildFooter.New(parent, onBlizzard) -> { Update() }.
 
-local C = ns.UI.Colors
 local PAD = 12
 
 local function Toggle(which, other)

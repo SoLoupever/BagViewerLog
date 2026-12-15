@@ -10,19 +10,55 @@ local C = ns.UI.Colors
 
 local ROW_H, STEP, INDENT = 26, 28, 16
 local EDGE, SCROLL_SPEED = 14, 8   -- défilement auto près des bords
-local ARROW = "Interface\\Buttons\\UI-ScrollBar-Scroll%sButton-%s"
+local ARROW = "housing-floor-arrow-%s-default"
+
+-- Recherche : minuscules, sans accents.
+local FOLD = {
+    { "é", "e" }, { "è", "e" }, { "ê", "e" }, { "ë", "e" }, { "É", "e" }, { "È", "e" }, { "Ê", "e" },
+    { "à", "a" }, { "â", "a" }, { "ä", "a" }, { "À", "a" }, { "Â", "a" },
+    { "î", "i" }, { "ï", "i" }, { "Î", "i" }, { "ô", "o" }, { "ö", "o" }, { "Ô", "o" },
+    { "ù", "u" }, { "û", "u" }, { "ü", "u" }, { "Ù", "u" }, { "Û", "u" }, { "ç", "c" }, { "Ç", "c" },
+}
+
+local function Fold(s)
+    for i = 1, #FOLD do s = s:gsub(FOLD[i][1], FOLD[i][2]) end
+    return s:lower()
+end
+
+-- Poignée de glisser : deux colonnes de trois points.
+local function Grip(row)
+    for col = 0, 1 do
+        for line = 0, 2 do
+            local t = row:CreateTexture(nil, "ARTWORK")
+            t:SetSize(2, 2)
+            t:SetPoint("LEFT", 9 + col * 4, (1 - line) * 4)
+            t:SetColorTexture(C.textDim[1], C.textDim[2], C.textDim[3], 1)
+        end
+    end
+end
 
 local function ArrowButton(row, up)
-    local name = up and "Up" or "Down"
-    local b = CreateFrame("Button", nil, row)
-    b:SetSize(20, 20)
-    b:SetNormalTexture(ARROW:format(name, "Up"))
-    b:SetPushedTexture(ARROW:format(name, "Down"))
-    b:SetDisabledTexture(ARROW:format(name, "Disabled"))
-    b:SetHighlightTexture(ARROW:format(name, "Highlight"), "ADD")
+    local b = ns.UI.Flat(row, "inner", "innerBorder", "Button")
+    b:SetSize(22, 22)
+    b.tex = b:CreateTexture(nil, "OVERLAY")
+    b.tex:SetSize(14, 14)
+    b.tex:SetPoint("CENTER")
+    b.tex:SetAtlas(ARROW:format(up and "up" or "down"))
     b.dir = up and -1 or 1
     b.tipKey = up and "MENU_MOVE_UP" or "MENU_MOVE_DOWN"
+    b:HookScript("OnEnter", function(s)
+        if s:IsEnabled() then s:SetBackdropBorderColor(C.btnHoverBorder[1], C.btnHoverBorder[2], C.btnHoverBorder[3], 1) end
+    end)
+    b:HookScript("OnLeave", function(s)
+        s:SetBackdropBorderColor(C.innerBorder[1], C.innerBorder[2], C.innerBorder[3], 1)
+    end)
     return b
+end
+
+local function SetArrowEnabled(b, on)
+    b:SetEnabled(on)
+    b.tex:SetDesaturated(not on)
+    b.tex:SetAlpha(on and 1 or 0.35)
 end
 
 function ns.UI.NewCategoryList(parent, cfg)
@@ -38,6 +74,13 @@ function ns.UI.NewCategoryList(parent, cfg)
     local rows, nRows = {}, 0
     local selected
     local drag, ghost
+    local query = ""   -- recherche en cours (repliée) ; vide = liste complète
+
+    local empty = scroll:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    empty:SetPoint("TOP", scroll, "TOP", 0, -12)
+    empty:SetTextColor(C.textDim[1], C.textDim[2], C.textDim[3], 1)
+    empty:SetText(ns.L("MENU_SEARCH_NONE"))
+    empty:Hide()
 
     local indicator = content:CreateTexture(nil, "OVERLAY")
     indicator:SetHeight(2)
@@ -122,6 +165,7 @@ function ns.UI.NewCategoryList(parent, cfg)
     end
 
     local function StartDrag(row)
+        if query ~= "" then return end   -- ordre figé pendant une recherche
         if not ghost then
             ghost = ns.UI.Flat(UIParent, "inner", "border")
             ghost:SetFrameStrata("TOOLTIP")
@@ -145,16 +189,22 @@ function ns.UI.NewCategoryList(parent, cfg)
         r:RegisterForClicks("LeftButtonUp")
         r:RegisterForDrag("LeftButton")
 
-        r.label = r:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        r.label:SetPoint("LEFT", 8, 0)
-        r.count = r:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-        r.count:SetPoint("LEFT", r.label, "RIGHT", 6, 0)
-        r.count:SetTextColor(C.count[1], C.count[2], C.count[3], 1)
+        Grip(r)
 
         r.down = ArrowButton(r, false)
         r.down:SetPoint("RIGHT", -6, 0)
         r.up = ArrowButton(r, true)
         r.up:SetPoint("RIGHT", r.down, "LEFT", -4, 0)
+
+        r.count = ns.UI.OptionsKit.Pill(r)
+        r.count:SetPoint("RIGHT", r.up, "LEFT", -8, 0)
+
+        r.label = r:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        r.label:SetPoint("LEFT", 26, 0)
+        r.label:SetPoint("RIGHT", r.count, "LEFT", -6, 0)
+        r.label:SetJustifyH("LEFT")
+        r.label:SetWordWrap(false)
+        r.label:SetTextColor(C.text[1], C.text[2], C.text[3], 1)
         for _, b in ipairs({ r.up, r.down }) do
             b:SetScript("OnClick", function(s) cfg.onMove(s:GetParent().id, s.dir) end)
             b:SetScript("OnEnter", function(s)
@@ -183,18 +233,25 @@ function ns.UI.NewCategoryList(parent, cfg)
         r:SetPoint("TOPLEFT", content, "TOPLEFT", indent, -(nRows - 1) * STEP)
         r:SetWidth(cfg.width - indent)
         r.label:SetText(ns.GetCategoryLabel(def))
-        local tint = def.custom and C.btnText or C.text
-        r.label:SetTextColor(tint[1], tint[2], tint[3], 1)
-        r.count:SetText("(" .. cfg.getCount(def.id) .. ")")
-        local bd = def.id == selected and C.btnHoverBorder or C.innerBorder
+        r.count:SetText(cfg.getCount(def.id))
+        local sel = def.id == selected
+        local bg = sel and C.accentBg or C.inner
+        local bd = sel and C.accent or C.innerBorder
+        r:SetBackdropColor(bg[1], bg[2], bg[3], 1)
         r:SetBackdropBorderColor(bd[1], bd[2], bd[3], 1)
-        r.up:SetEnabled(canUp)
-        r.down:SetEnabled(canDown)
+        SetArrowEnabled(r.up, canUp)
+        SetArrowEnabled(r.down, canDown)
         r:Show()
     end
 
     -- Catégories assignables d'un groupe, avec leurs enfants.
-    local function AddGroup(defs, indent, parentID)
+    local function Matches(def)
+        return Fold(ns.GetCategoryLabel(def)):find(query, 1, true) ~= nil
+    end
+
+    -- forced : le parent correspond, ses enfants s'affichent tous.
+    local function AddGroup(defs, indent, parentID, forced)
+        local filtering = query ~= ""
         local total = 0
         for i = 1, #defs do
             if not defs[i].noAssign then total = total + 1 end
@@ -204,8 +261,18 @@ function ns.UI.NewCategoryList(parent, cfg)
             local def = defs[i]
             if not def.noAssign then
                 idx = idx + 1
-                SetRow(def, indent, parentID, idx > 1, idx < total)
-                if not parentID then AddGroup(ns.GetChildren(def.id), INDENT, def.id) end
+                local kids = not parentID and ns.GetChildren(def.id) or nil
+                local own = not filtering or forced or Matches(def)
+                local show = own
+                if not show and kids then
+                    for _, kid in ipairs(kids) do
+                        if not kid.noAssign and Matches(kid) then show = true break end
+                    end
+                end
+                if show then
+                    SetRow(def, indent, parentID, not filtering and idx > 1, not filtering and idx < total)
+                    if kids then AddGroup(kids, INDENT, def.id, own) end
+                end
             end
         end
     end
@@ -213,9 +280,17 @@ function ns.UI.NewCategoryList(parent, cfg)
     function L.Refresh(sel)
         selected = sel
         nRows = 0
-        AddGroup(ns.GetTopCategories(), 0, nil)
+        AddGroup(ns.GetTopCategories(), 0, nil, false)
         for i = nRows + 1, #rows do rows[i]:Hide() end
         content:SetHeight(math.max(1, nRows * STEP))
+        empty:SetShown(nRows == 0)
+    end
+
+    -- Filtre la liste sur le texte saisi.
+    function L.SetQuery(text)
+        query = Fold(strtrim(text or ""))
+        L.Refresh(selected)
+        scroll:SetVerticalScroll(0)
     end
 
     return L
