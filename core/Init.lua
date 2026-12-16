@@ -7,12 +7,11 @@ ns.locales = {}
 ns.UI      = {}
 
 -- ── Traduction ────────────────────────────────────────────────────
--- Même source de langue que ViewerLog, repli enUS.
+-- Langue du client, repli enUS.
+local LANG = GetLocale()
+
 function ns.L(key)
-    local lang = (_G.AltViewerLogDB and _G.AltViewerLogDB.settings
-                  and _G.AltViewerLogDB.settings.lang)
-                 or GetLocale()
-    local t = ns.locales[lang] or ns.locales["enUS"]
+    local t = ns.locales[LANG] or ns.locales["enUS"]
     return t[key] or ns.locales["enUS"][key] or ("[BVL:" .. key .. "]")
 end
 
