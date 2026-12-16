@@ -22,7 +22,6 @@ local FRAME_W   = PAD * 2 + CONTENT_W + SCROLLBAR_W
 local frame, content, emptyText, Grid, scroll, tabBar, moneyFooter
 local typeBtns = {}
 local curType
-local syncing   -- clic de synchro Blizzard en cours
 local topChrome = TOP_CHROME
 local EMPTY_SNAP = { groups = {}, free = {}, slots = {}, numTabs = 0 }
 local OPTS = {}
@@ -57,7 +56,7 @@ local function GetTypeButton(i)
         b:RegisterForClicks("AnyUp", "AnyDown")
         b:SetScript("OnLeave", function(s) Highlight(s, s.selected) end)
         b:SetScript("PostClick", function(s)
-            if not syncing then SwitchType(s.typeID) end
+            SwitchType(s.typeID)
         end)
         typeBtns[i] = b
     end
@@ -111,18 +110,13 @@ end
 Refresh = function()
     local types = ns.Bank.GetTypes()
 
-    local needSync = false
+    -- Type initial : celui réellement actif côté Blizzard. Pas de clic Lua sur
+    -- l'onglet Blizzard (taint sur bankType -> UseContainerItem bloqué).
     if not (curType and ns.Bank.GetType(curType)) then
-        needSync = true
         local active = _G.BankFrame and _G.BankFrame:GetActiveBankType()
         curType = types[1] and types[1].id
         for _, d in ipairs(types) do
             if d.bankType == active then curType = d.id end
-        end
-        -- Dernier type consulté, s'il est consultable à ce banquier.
-        local saved = ns.BankMemory.Get()
-        for _, d in ipairs(types) do
-            if d.id == saved then curType = d.id end
         end
     end
 
@@ -137,30 +131,6 @@ Refresh = function()
         b:Show()
     end
     for i = #types + 1, #typeBtns do typeBtns[i]:Hide() end
-
-    -- Type restauré : aligne l'onglet Blizzard pour que le dépôt par clic droit
-    -- vise le type affiché. Sinon on suit le type réellement actif.
-    if needSync and curType then
-        local def, bf = ns.Bank.GetType(curType), _G.BankFrame
-        if bf and def and bf:GetActiveBankType() ~= def.bankType then
-            for i = 1, #types do
-                if types[i].id == curType and not InCombatLockdown() then
-                    syncing = true
-                    typeBtns[i]:Click("LeftButton", GetCVarBool("ActionButtonUseKeyDown"))   -- sinon ignoré
-                    syncing = false
-                    break
-                end
-            end
-            local now = bf:GetActiveBankType()
-            if now and now ~= def.bankType then
-                for i, d in ipairs(types) do
-                    local on = d.bankType == now
-                    if on then curType = d.id end
-                    Highlight(typeBtns[i], on)
-                end
-            end
-        end
-    end
 
     local bankType = curType and ns.Bank.GetType(curType).bankType
     moneyFooter.Update(bankType)
