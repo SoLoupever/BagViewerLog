@@ -10,6 +10,7 @@ ns.locales["zhCN"] = {
     BANK_DEPOSIT_MONEY = "存入",
     BANK_WITHDRAW_MONEY = "取出",
     BANK_NO_TABS       = "没有可用的标签页",
+    BANK_DEPOSIT_FULL  = "银行没有空位",
     BANK_TAB_ALL       = "全部",
     BANK_MULTITAB      = "多标签页",
     BANK_MULTITAB_TIP  = "同时显示所有标签页，每个标签页一个区域。",

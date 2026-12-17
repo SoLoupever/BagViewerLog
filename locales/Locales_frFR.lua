@@ -10,6 +10,7 @@ ns.locales["frFR"] = {
     BANK_DEPOSIT_MONEY = "Déposer",
     BANK_WITHDRAW_MONEY = "Retirer",
     BANK_NO_TABS       = "Aucun onglet disponible",
+    BANK_DEPOSIT_FULL  = "Plus de place dans la banque",
     BANK_TAB_ALL       = "Tous",
     BANK_MULTITAB      = "Multi-onglets",
     BANK_MULTITAB_TIP  = "Affiche tous les onglets en même temps, une section par onglet.",

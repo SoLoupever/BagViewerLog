@@ -64,7 +64,7 @@ end
 function ns.UI.NewCategoryList(parent, cfg)
     local L = {}
 
-    local scroll = CreateFrame("ScrollFrame", nil, parent, "UIPanelScrollFrameTemplate")
+    local scroll = ns.UI.ScrollFrame(parent)
     scroll:SetSize(cfg.width, cfg.height)
     local content = CreateFrame("Frame", nil, scroll)
     content:SetSize(cfg.width, 1)
@@ -192,7 +192,7 @@ function ns.UI.NewCategoryList(parent, cfg)
         Grip(r)
 
         r.down = ArrowButton(r, false)
-        r.down:SetPoint("RIGHT", -6, 0)
+        r.down:SetPoint("RIGHT", -2, 0)
         r.up = ArrowButton(r, true)
         r.up:SetPoint("RIGHT", r.down, "LEFT", -4, 0)
 

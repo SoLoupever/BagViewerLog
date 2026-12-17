@@ -63,7 +63,7 @@ local function Build()
     tabBar = ns.UI.GuildTabBar.New(frame, function(index) ns.Guild.SetFilter(index) end)
     footer = ns.UI.GuildFooter.New(frame, function() ns.Fire("GUILD_BLIZZARD_REQUESTED") end)
 
-    local scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
+    local scroll = ns.UI.ScrollFrame(frame)
     scroll:SetPoint("TOPLEFT",     frame, "TOPLEFT",     PAD, -TOP_CHROME)
     scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + SCROLLBAR_W), BOTTOM_CHROME)
 

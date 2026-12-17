@@ -42,7 +42,7 @@ local function Build()
     box:SetPoint("TOPLEFT", PAD, -84)
     box:SetPoint("BOTTOMRIGHT", -PAD, 92)
 
-    local scroll = CreateFrame("ScrollFrame", nil, box, "UIPanelScrollFrameTemplate")
+    local scroll = ns.UI.ScrollFrame(box)
     scroll:SetPoint("TOPLEFT", 6, -6)
     scroll:SetPoint("BOTTOMRIGHT", -28, 6)
 

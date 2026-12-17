@@ -2,7 +2,8 @@ local addonName, ns = ...
 
 -- Fond des fenêtres : registre de thèmes + application du thème et de l'opacité.
 -- def = { id, order, labelKey, backdrop = table SetBackdrop,
---         bg = {r,g,b}, border = {r,g,b}, accent = {r,g,b} (aperçu du menu) }.
+--         bg = {r,g,b}, border = {r,g,b}, accent = {r,g,b} (aperçu du menu),
+--         scrollbar = { track, thumb, hover, down = {r,g,b,a} } }.
 
 local themes, sorted = {}, nil
 local panels = {}
@@ -33,6 +34,8 @@ local function Apply(f, t, alpha)
     end
     f:SetBackdropColor(t.bg[1], t.bg[2], t.bg[3], alpha)
 end
+
+ns.UI.CurrentTheme = Current
 
 -- frame : cadre créé avec BackdropTemplate (ns.UI.Flat).
 function ns.UI.Surface(frame)

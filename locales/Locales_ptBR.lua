@@ -10,6 +10,7 @@ ns.locales["ptBR"] = {
     BANK_DEPOSIT_MONEY = "Depositar",
     BANK_WITHDRAW_MONEY = "Sacar",
     BANK_NO_TABS       = "Nenhuma aba disponível",
+    BANK_DEPOSIT_FULL  = "Sem espaço livre no banco",
     BANK_TAB_ALL       = "Todas",
     BANK_MULTITAB      = "Multiabas",
     BANK_MULTITAB_TIP  = "Mostra todas as abas ao mesmo tempo, uma seção por aba.",

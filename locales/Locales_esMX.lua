@@ -10,6 +10,7 @@ ns.locales["esMX"] = {
     BANK_DEPOSIT_MONEY = "Depositar",
     BANK_WITHDRAW_MONEY = "Retirar",
     BANK_NO_TABS       = "No hay pestañas disponibles",
+    BANK_DEPOSIT_FULL  = "No queda espacio en el banco",
     BANK_TAB_ALL       = "Todas",
     BANK_MULTITAB      = "Varias pestañas",
     BANK_MULTITAB_TIP  = "Muestra todas las pestañas a la vez, una sección por pestaña.",

@@ -261,7 +261,7 @@ local function Build(page)
     hint:SetTextColor(C.textDim[1], C.textDim[2], C.textDim[3], 1)
     hint:SetText(ns.L("FILTER_HINT"))
 
-    local scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
+    local scroll = ns.UI.ScrollFrame(frame)
     scroll:SetPoint("TOPLEFT", PAD, -90)
     scroll:SetPoint("BOTTOMRIGHT", -(PAD + 24), PAD + 38)
     content = CreateFrame("Frame", nil, scroll)

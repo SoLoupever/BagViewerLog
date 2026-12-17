@@ -3,7 +3,7 @@
 ## Notes: Modern bag replacement in the ViewerLog style
 ## Notes-frFR: Sac moderne au style ViewerLog
 ## Author: SoLoup_ever
-## Version: 0.9.0
+## Version: 0.9.2
 ## RequiredDeps: ViewerLog, ViewerLog_Items
 ## IconTexture: Interface\AddOns\BagViewerLog\BVL_Logo.blp
 
@@ -70,6 +70,7 @@ modules\bank\Warband.lua
 modules\bank\Tabs.lua
 modules\bank\MultiTab.lua
 modules\bank\Memory.lua
+modules\bank\Deposit.lua
 modules\history\Bags.lua
 modules\history\Bank.lua
 modules\history\Warband.lua
@@ -82,6 +83,7 @@ ui\metrics\Compact.lua
 ui\Skin.lua
 ui\Surface.lua
 ui\Movable.lua
+ui\ScrollBar.lua
 ui\themes\BagViewerLog.lua
 ui\themes\Blizzard.lua
 ui\Registry.lua

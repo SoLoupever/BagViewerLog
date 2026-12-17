@@ -29,9 +29,8 @@ local OPTS = {}
 local Refresh
 
 -- ── Synchro Blizzard ──────────────────────────────────────────────
--- Le dépôt par clic droit depuis le sac suit le type actif du BankFrame.
--- Le changement passe par un clic sécurisé sur l'onglet Blizzard : l'appeler
--- depuis le code de l'addon propage un taint (UseContainerItem bloqué).
+-- Onglet Blizzard aligné par un vrai clic sur le bouton sécurisé. Jamais de
+-- :Click() depuis le code de l'addon : taint sur bankType (UseContainerItem bloqué).
 local function SyncBlizzard(btn, def)
     local bf = _G.BankFrame
     if not (bf and bf.TabSystem and not InCombatLockdown()) then return end
@@ -110,13 +109,17 @@ end
 Refresh = function()
     local types = ns.Bank.GetTypes()
 
-    -- Type initial : celui réellement actif côté Blizzard. Pas de clic Lua sur
-    -- l'onglet Blizzard (taint sur bankType -> UseContainerItem bloqué).
+    -- Type initial : dernier type consulté s'il est disponible, sinon le type
+    -- actif côté Blizzard. Aucun clic Lua sur l'onglet Blizzard (taint).
     if not (curType and ns.Bank.GetType(curType)) then
         local active = _G.BankFrame and _G.BankFrame:GetActiveBankType()
         curType = types[1] and types[1].id
         for _, d in ipairs(types) do
             if d.bankType == active then curType = d.id end
+        end
+        local saved = ns.BankMemory.Get()
+        for _, d in ipairs(types) do
+            if d.id == saved then curType = d.id end
         end
     end
 
@@ -182,7 +185,7 @@ local function Build()
 
     moneyFooter = ns.UI.BankMoneyFooter.New(frame, deposit)
 
-    scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
+    scroll = ns.UI.ScrollFrame(frame)
     scroll:SetPoint("TOPLEFT",     frame, "TOPLEFT",     PAD, -TOP_CHROME)
     scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + SCROLLBAR_W), BOTTOM_CHROME)
 

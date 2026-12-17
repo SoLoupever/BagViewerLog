@@ -20,6 +20,9 @@ local CONTAINER = {
         -- Visible par défaut dans le template ; Blizzard la masque lui-même.
         btn.BattlepayItemTexture:Hide()
         btn.NewItemTexture:Hide()
+        btn:HookScript("PreClick", function(self, mouse)
+            ns.Fire("ITEM_PRECLICK", self:GetParent():GetID(), self:GetID(), mouse)
+        end)
         return btn
     end,
 }

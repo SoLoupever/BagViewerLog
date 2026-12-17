@@ -156,7 +156,7 @@ local function Build()
     sidebar = ns.UI.Flat(frame, "inner", "innerBorder")
     PlaceColumn("sidebar", sidebar)
 
-    scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
+    scroll = ns.UI.ScrollFrame(frame)
 
     content = CreateFrame("Frame", nil, scroll)
     content:SetSize(1, 1)

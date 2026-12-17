@@ -10,6 +10,7 @@ ns.locales["ruRU"] = {
     BANK_DEPOSIT_MONEY = "Внести",
     BANK_WITHDRAW_MONEY = "Снять",
     BANK_NO_TABS       = "Нет доступных вкладок",
+    BANK_DEPOSIT_FULL  = "В банке нет свободного места",
     BANK_TAB_ALL       = "Все",
     BANK_MULTITAB      = "Все вкладки",
     BANK_MULTITAB_TIP  = "Показывает все вкладки сразу, по одному разделу на вкладку.",

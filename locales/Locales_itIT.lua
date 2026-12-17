@@ -10,6 +10,7 @@ ns.locales["itIT"] = {
     BANK_DEPOSIT_MONEY = "Deposita",
     BANK_WITHDRAW_MONEY = "Preleva",
     BANK_NO_TABS       = "Nessuna scheda disponibile",
+    BANK_DEPOSIT_FULL  = "Nessuno spazio libero in banca",
     BANK_TAB_ALL       = "Tutte",
     BANK_MULTITAB      = "Multischeda",
     BANK_MULTITAB_TIP  = "Mostra tutte le schede insieme, una sezione per scheda.",

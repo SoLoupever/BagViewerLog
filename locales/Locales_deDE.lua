@@ -10,6 +10,7 @@ ns.locales["deDE"] = {
     BANK_DEPOSIT_MONEY = "Einzahlen",
     BANK_WITHDRAW_MONEY = "Abheben",
     BANK_NO_TABS       = "Kein Reiter verfügbar",
+    BANK_DEPOSIT_FULL  = "Kein freier Platz in der Bank",
     BANK_TAB_ALL       = "Alle",
     BANK_MULTITAB      = "Mehrere Reiter",
     BANK_MULTITAB_TIP  = "Zeigt alle Reiter gleichzeitig an, ein Abschnitt pro Reiter.",

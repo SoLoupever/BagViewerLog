@@ -10,6 +10,7 @@ ns.locales["koKR"] = {
     BANK_DEPOSIT_MONEY = "입금",
     BANK_WITHDRAW_MONEY = "출금",
     BANK_NO_TABS       = "사용 가능한 탭 없음",
+    BANK_DEPOSIT_FULL  = "은행에 빈 공간이 없습니다",
     BANK_TAB_ALL       = "전체",
     BANK_MULTITAB      = "다중 탭",
     BANK_MULTITAB_TIP  = "모든 탭을 한 번에 표시하며, 탭마다 구역으로 나눕니다.",

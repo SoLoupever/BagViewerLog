@@ -10,6 +10,7 @@ ns.locales["zhTW"] = {
     BANK_DEPOSIT_MONEY = "存入",
     BANK_WITHDRAW_MONEY = "提領",
     BANK_NO_TABS       = "沒有可用的分頁",
+    BANK_DEPOSIT_FULL  = "銀行沒有空位",
     BANK_TAB_ALL       = "全部",
     BANK_MULTITAB      = "多重分頁",
     BANK_MULTITAB_TIP  = "同時顯示所有分頁，每個分頁一個區塊。",

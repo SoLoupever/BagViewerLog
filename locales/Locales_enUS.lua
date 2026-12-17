@@ -10,6 +10,7 @@ ns.locales["enUS"] = {
     BANK_DEPOSIT_MONEY = "Deposit",
     BANK_WITHDRAW_MONEY = "Withdraw",
     BANK_NO_TABS       = "No tab available",
+    BANK_DEPOSIT_FULL  = "No free space in the bank",
     BANK_TAB_ALL       = "All",
     BANK_MULTITAB      = "Multi tabs",
     BANK_MULTITAB_TIP  = "Shows all tabs at once, one section per tab.",

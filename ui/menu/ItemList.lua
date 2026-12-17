@@ -18,7 +18,7 @@ local probe = {}   -- entrée jetable pour ns.ItemLevel.Get (l'ID tient lieu de 
 function ns.UI.NewItemList(parent, cfg)
     local L = {}
 
-    local scroll = CreateFrame("ScrollFrame", nil, parent, "UIPanelScrollFrameTemplate")
+    local scroll = ns.UI.ScrollFrame(parent)
     L.scroll = scroll
     local content = CreateFrame("Frame", nil, scroll)
     scroll:SetScrollChild(content)
