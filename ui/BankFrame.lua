@@ -12,17 +12,26 @@ local C  = ns.UI.Colors
 local IB = ns.UI.NewItemButtons()
 
 local COLS, SLOT, GAP, PAD = 20, 37, 4, 12
+local MIN_COLS = 14   -- barre de boutons et pied tiennent sur cette largeur
 local SCROLLBAR_W = 24
 local TOP_CHROME, BOTTOM_CHROME = 80, 52
 local TAB_ROW_H = 30   -- barre d'onglets (mode compact)
 
-local CONTENT_W = COLS * SLOT + (COLS - 1) * GAP
+local function ContentW(cols) return cols * SLOT + (cols - 1) * GAP end
+local CONTENT_W = ContentW(COLS)
 local FRAME_W   = PAD * 2 + CONTENT_W + SCROLLBAR_W
+
+-- Dimensions vues par la poignée (ui/widgets/ResizeGrip.lua).
+local M = {
+    id = "bank", bodyX = PAD, scrollW = SCROLLBAR_W, pad = PAD,
+    slot = SLOT, gap = GAP, fitCols = MIN_COLS,
+}
 
 local frame, content, emptyText, Grid, scroll, tabBar, moneyFooter
 local typeBtns = {}
 local curType
 local topChrome = TOP_CHROME
+local capH   -- hauteur max choisie (ns.Resize), nil : écran
 local EMPTY_SNAP = { groups = {}, free = {}, slots = {}, numTabs = 0 }
 local OPTS = {}
 
@@ -97,7 +106,18 @@ local function Layout()
     content:SetHeight(contentH)
     emptyText:SetShown(snap.numTabs == 0)
     -- La fenêtre suit le contenu, plafonnée à la hauteur de l'écran.
-    frame:SetHeight(math.min(contentH + topChrome + BOTTOM_CHROME, UIParent:GetHeight()))
+    frame:SetHeight(math.min(contentH + topChrome + BOTTOM_CHROME, capH or math.huge, UIParent:GetHeight()))
+end
+
+-- Applique la taille choisie : colonnes (largeur) et hauteur max.
+local function ApplySize()
+    local cols, maxH = ns.Resize.Get(M.id)
+    cols = math.max(MIN_COLS, cols or COLS)
+    capH = maxH
+    local w = ContentW(cols)
+    frame:SetWidth(PAD * 2 + w + SCROLLBAR_W)
+    content:SetWidth(w)
+    Grid.SetMetrics(ns.UI.GetMetrics("standard"), cols)
 end
 
 function SwitchType(id)
@@ -198,6 +218,14 @@ local function Build()
         cols = COLS, prefix = "bank:", refresh = Refresh, usePlus = true,
     })
 
+    local grip = ns.UI.ResizeGrip.New(frame, {
+        frame   = function() return frame end,
+        metrics = function() return M end,
+        descKey = "BANK_RESIZE_DESC",
+    })
+    grip:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, PAD)
+    ApplySize()
+
     emptyText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     emptyText:SetPoint("CENTER", frame, "CENTER", 0, 0)
     emptyText:SetTextColor(C.textDim[1], C.textDim[2], C.textDim[3], 1)
@@ -219,6 +247,11 @@ local function Build()
         if frame:IsShown() then Refresh() end
     end)
     ns.On("COMPACT_CHANGED", function()
+        if frame:IsShown() then Layout() end
+    end)
+    ns.On("RESIZE_CHANGED", function(id)
+        if id ~= M.id then return end
+        ApplySize()
         if frame:IsShown() then Layout() end
     end)
     ns.On("BANK_TAB_CHANGED", function()

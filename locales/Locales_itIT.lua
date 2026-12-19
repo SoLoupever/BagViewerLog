@@ -145,6 +145,7 @@ ns.locales["itIT"] = {
 
     RESIZE_TIP         = "Ridimensiona",
     RESIZE_DESC        = "Trascina per cambiare la dimensione della borsa. Clic destro: dimensione predefinita.",
+    BANK_RESIZE_DESC   = "Trascina per cambiare la dimensione della banca. Clic destro: dimensione predefinita.",
 
     HISTORY_TITLE      = "Cronologia",
     HISTORY_TITLE_FMT  = "Cronologia di %s",

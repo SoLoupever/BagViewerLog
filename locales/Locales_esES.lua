@@ -145,6 +145,7 @@ ns.locales["esES"] = {
 
     RESIZE_TIP         = "Cambiar tamaño",
     RESIZE_DESC        = "Arrastra para cambiar el tamaño de la bolsa. Clic derecho: tamaño predeterminado.",
+    BANK_RESIZE_DESC   = "Arrastra para cambiar el tamaño del banco. Clic derecho: tamaño predeterminado.",
 
     HISTORY_TITLE      = "Historial",
     HISTORY_TITLE_FMT  = "Historial de %s",

@@ -145,6 +145,7 @@ ns.locales["deDE"] = {
 
     RESIZE_TIP         = "Größe ändern",
     RESIZE_DESC        = "Ziehen, um die Taschengröße zu ändern. Rechtsklick: Standardgröße.",
+    BANK_RESIZE_DESC   = "Ziehen, um die Bankgröße zu ändern. Rechtsklick: Standardgröße.",
 
     HISTORY_TITLE      = "Verlauf",
     HISTORY_TITLE_FMT  = "Verlauf von %s",

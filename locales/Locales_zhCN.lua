@@ -145,6 +145,7 @@ ns.locales["zhCN"] = {
 
     RESIZE_TIP         = "调整大小",
     RESIZE_DESC        = "拖动以更改背包大小。右键：默认大小。",
+    BANK_RESIZE_DESC   = "拖动以更改银行大小。右键：默认大小。",
 
     HISTORY_TITLE      = "历史记录",
     HISTORY_TITLE_FMT  = "%s的历史记录",

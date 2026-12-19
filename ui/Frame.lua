@@ -186,7 +186,9 @@ local function Build()
         if frame:IsShown() then Layout() end
     end
     ns.On("COMPACT_CHANGED", Reapply)
-    ns.On("RESIZE_CHANGED", Reapply)
+    ns.On("RESIZE_CHANGED", function(id)
+        if id == M.id then Reapply() end
+    end)
     -- Le rendu suit : VIEW_CHANGED reconstruit l'inventaire (INVENTORY_CHANGED).
     ns.On("VIEW_CHANGED", function()
         scroll:SetVerticalScroll(0)

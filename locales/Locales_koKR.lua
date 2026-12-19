@@ -145,6 +145,7 @@ ns.locales["koKR"] = {
 
     RESIZE_TIP         = "크기 조절",
     RESIZE_DESC        = "드래그하여 가방 크기를 변경합니다. 우클릭: 기본 크기.",
+    BANK_RESIZE_DESC   = "드래그하여 은행 크기를 변경합니다. 우클릭: 기본 크기.",
 
     HISTORY_TITLE      = "기록",
     HISTORY_TITLE_FMT  = "%s의 기록",

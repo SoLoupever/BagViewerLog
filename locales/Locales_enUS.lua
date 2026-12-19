@@ -145,6 +145,7 @@ ns.locales["enUS"] = {
 
     RESIZE_TIP         = "Resize",
     RESIZE_DESC        = "Drag to change the bag size. Right-click: default size.",
+    BANK_RESIZE_DESC   = "Drag to change the bank size. Right-click: default size.",
 
     HISTORY_TITLE      = "History",
     HISTORY_TITLE_FMT  = "History of %s",

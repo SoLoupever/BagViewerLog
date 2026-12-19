@@ -145,6 +145,7 @@ ns.locales["frFR"] = {
 
     RESIZE_TIP         = "Redimensionner",
     RESIZE_DESC        = "Glisser pour changer la taille du sac. Clic droit : taille par défaut.",
+    BANK_RESIZE_DESC   = "Glisser pour changer la taille de la banque. Clic droit : taille par défaut.",
 
     HISTORY_TITLE      = "Historique",
     HISTORY_TITLE_FMT  = "Historique de %s",
