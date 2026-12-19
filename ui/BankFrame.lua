@@ -37,16 +37,6 @@ local OPTS = {}
 
 local Refresh
 
--- ── Synchro Blizzard ──────────────────────────────────────────────
--- Onglet Blizzard aligné par un vrai clic sur le bouton sécurisé. Jamais de
--- :Click() depuis le code de l'addon : taint sur bankType (UseContainerItem bloqué).
-local function SyncBlizzard(btn, def)
-    local bf = _G.BankFrame
-    if not (bf and bf.TabSystem and not InCombatLockdown()) then return end
-    local tabID = (def.bankType == Enum.BankType.Account) and bf.accountBankTabID or bf.characterBankTabID
-    btn:SetAttribute("clickbutton", tabID and bf:GetTabButton(tabID) or nil)
-end
-
 -- ── Boutons ───────────────────────────────────────────────────────
 local function Highlight(btn, on)
     local c = on and C.btnHoverBorder or C.btnBorder
@@ -59,13 +49,9 @@ local SwitchType
 local function GetTypeButton(i)
     local b = typeBtns[i]
     if not b then
-        b = ns.UI.Button(frame, 110, 26, "", "SecureActionButtonTemplate")
-        b:SetAttribute("type", "click")
-        b:RegisterForClicks("AnyUp", "AnyDown")
+        b = ns.UI.Button(frame, 110, 26, "")
         b:SetScript("OnLeave", function(s) Highlight(s, s.selected) end)
-        b:SetScript("PostClick", function(s)
-            SwitchType(s.typeID)
-        end)
+        b:SetScript("OnClick", function(s) SwitchType(s.typeID) end)
         typeBtns[i] = b
     end
     return b
@@ -129,14 +115,9 @@ end
 Refresh = function()
     local types = ns.Bank.GetTypes()
 
-    -- Type initial : dernier type consulté s'il est disponible, sinon le type
-    -- actif côté Blizzard. Aucun clic Lua sur l'onglet Blizzard (taint).
+    -- Type initial : dernier type consulté s'il est disponible, sinon le premier.
     if not (curType and ns.Bank.GetType(curType)) then
-        local active = _G.BankFrame and _G.BankFrame:GetActiveBankType()
         curType = types[1] and types[1].id
-        for _, d in ipairs(types) do
-            if d.bankType == active then curType = d.id end
-        end
         local saved = ns.BankMemory.Get()
         for _, d in ipairs(types) do
             if d.id == saved then curType = d.id end
@@ -149,7 +130,6 @@ Refresh = function()
         b:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + (i - 1) * 116, -44)
         b.label:SetText(ns.L(def.labelKey))
         b.typeID = def.id
-        SyncBlizzard(b, def)
         Highlight(b, def.id == curType)
         b:Show()
     end
@@ -240,7 +220,7 @@ local function Build()
         ns.Bank.SetActive(false)
         IB.ReleaseAll()
         -- ÉCHAP ou X : l'interaction banquier se ferme aussi.
-        if _G.BankFrame and _G.BankFrame:IsShown() then HideUIPanel(_G.BankFrame) end
+        C_Bank.CloseBankFrame()
     end)
 
     ns.On("BANK_CHANGED", function()

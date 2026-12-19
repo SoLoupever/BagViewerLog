@@ -1,9 +1,9 @@
 local addonName, ns = ...
 
--- Remplace l'affichage du coffre de guilde Blizzard (chargé à la demande). Comme
--- pour la banque, GuildBankFrame reste "affiché" (son OnHide ferme l'interaction) :
--- on le rend invisible et minuscule. Le bouton « cadre Blizzard » le rend visible
--- (journal, infos, achat d'onglet) ; le bouton « retour » revient à notre vue.
+-- Remplace l'affichage du coffre de guilde Blizzard (chargé à la demande).
+-- GuildBankFrame reste affiché (Blizzard charge les onglets à son ouverture) mais
+-- invisible et minuscule. « Cadre Blizzard » le rend visible (journal, infos, achat
+-- d'onglet) ; « retour » revient à notre vue.
 
 local native = false   -- cadre Blizzard demandé
 local hooked = false

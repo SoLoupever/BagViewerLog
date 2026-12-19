@@ -90,8 +90,7 @@ local function Build()
         ns.Guild.SetActive(false)
         IB.ReleaseAll()
         -- ÉCHAP ou X : l'interaction avec le coffre se ferme aussi.
-        local gb = _G.GuildBankFrame
-        if not keepInteraction and gb and gb:IsShown() then HideUIPanel(gb) end
+        if not keepInteraction then CloseGuildBankFrame() end
         keepInteraction = false
     end)
 

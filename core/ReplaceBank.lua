@@ -1,34 +1,34 @@
 local addonName, ns = ...
 
--- Remplace l'affichage des banques Blizzard. Le BankFrame doit rester "affiché"
--- (son OnHide ferme l'interaction avec le banquier) : on le rend invisible et
--- minuscule au lieu de le masquer.
+-- Remplace la banque Blizzard : son cadre est neutralisé (scripts retirés, parent
+-- caché) et ne s'affiche jamais. L'interaction banquier reste ouverte côté serveur
+-- jusqu'à C_Bank.CloseBankFrame ; notre cadre suit BANKFRAME_OPENED / CLOSED.
 
 local bf = _G.BankFrame
 if not bf then return end
 
-local function Conceal(f)
-    f:SetAlpha(0)
-    f:SetScale(0.001)
-end
+local hidden = CreateFrame("Frame")
+hidden:Hide()
 
--- Avant la 1re ouverture : même état qu'aux suivantes (le placement des
--- panneaux Blizzard se fait pendant OnShow).
-Conceal(bf)
+bf:SetScript("OnShow", nil)
+bf:SetScript("OnHide", nil)
+bf:SetScript("OnEvent", nil)
+bf:Hide()
+bf:SetParent(hidden)
 
-bf:HookScript("OnShow", function(self)
-    Conceal(self)
-    ns.UI.Bank.Show()
-end)
-
-bf:HookScript("OnHide", function()
-    ns.UI.Bank.Hide()
-end)
-
--- Cadre construit hors de l'ouverture du banquier.
-local loader = CreateFrame("Frame")
-loader:RegisterEvent("PLAYER_LOGIN")
-loader:SetScript("OnEvent", function(self)
-    self:UnregisterAllEvents()
-    ns.UI.Bank.Preload()
+local driver = CreateFrame("Frame")
+driver:RegisterEvent("PLAYER_LOGIN")
+driver:RegisterEvent("BANKFRAME_OPENED")
+driver:RegisterEvent("BANKFRAME_CLOSED")
+driver:SetScript("OnEvent", function(self, event)
+    if event == "PLAYER_LOGIN" then
+        self:UnregisterEvent(event)
+        ns.UI.Bank.Preload()
+    elseif event == "BANKFRAME_OPENED" then
+        ns.UI.Bank.Show()
+        OpenAllBags()
+    else
+        ns.UI.Bank.Hide()
+        CloseAllBags()
+    end
 end)

@@ -1,28 +1,23 @@
 local addonName, ns = ...
 
 -- Achat du prochain onglet de la banque affichée (personnage ou bataillon).
--- Clic sécurisé sur le bouton d'achat Blizzard : la popup CONFIRM_BUY_BANK_TAB
--- doit venir du code Blizzard, sinon PurchaseBankTab est refusé (taint).
--- Le bouton Blizzard agit sur son type actif : actif seulement s'il correspond.
+-- Gabarit Blizzard dédié : l'attribut overrideBankType fixe le type, la popup
+-- CONFIRM_BUY_BANK_TAB vient du code Blizzard (sinon PurchaseBankTab est refusé).
 
 ns.UI.RegisterWidget({
     id = "bankbuy", area = "bankbar", side = "right", order = 3,
     build = function(parent)
-        local b = ns.UI.Button(parent, 26, 26, "+", "SecureActionButtonTemplate")
-        b:SetAttribute("type", "click")
-        b:RegisterForClicks("AnyUp", "AnyDown")
+        local b = ns.UI.Button(parent, 26, 26, "+", "BankPanelPurchaseButtonScriptTemplate")
         local bankType
 
         local function Update()
-            local bf = _G.BankFrame
-            local target = bf and bf.BankPanel and bf.BankPanel.PurchaseTab
-            local show = target ~= nil and bankType ~= nil
+            local show = bankType ~= nil
                 and C_Bank.FetchBankLockedReason(bankType) == nil
                 and not C_Bank.HasMaxBankTabs(bankType)
             b:SetShown(show)
             if not show then return end
-            if not InCombatLockdown() then b:SetAttribute("clickbutton", target) end
-            local can = C_Bank.CanPurchaseBankTab(bankType) and bf:GetActiveBankType() == bankType
+            b:SetAttribute("overrideBankType", bankType)
+            local can = C_Bank.CanPurchaseBankTab(bankType)
             b:SetEnabled(can)
             b:SetAlpha(can and 1 or 0.4)
         end

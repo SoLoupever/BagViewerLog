@@ -1,46 +1,45 @@
 local addonName, ns = ...
 
--- Remplace le sac Blizzard sans toucher à ses fonctions : Blizzard ouvre ses
--- cadres, on les masque aussitôt et on affiche le nôtre.
--- Ouvrir : événement "ContainerFrame.OpenBag". Basculer : post-hooks des
--- Toggle*. Fermer : post-hooks des Close*.
+-- Remplace le sac Blizzard : ses cadres sont reparentés sur un cadre caché, ils ne
+-- s'affichent jamais et aucun de leurs scripts ne tourne avec notre code.
+-- Blizzard garde son état "ouvert/fermé" ; nos post-hooks l'alignent sur notre cadre.
 
 local Frame = ns.UI.Frame
 
--- true quand l'ouverture vient d'avoir lieu pendant l'appel Toggle* en cours.
-local openedThisCall = false
--- Ouverture hors Toggle* (HV, marchand...) : le drapeau ne doit pas survivre.
-local function ClearOpened() openedThisCall = false end
+local hidden = CreateFrame("Frame")
+hidden:Hide()
 
-local function HideBlizzardFrame(f)
-    if not f or not f.Hide then return end
-    f:SetAlpha(0)
-    -- Différé : on ne masque pas un cadre au milieu de son propre OnShow.
-    C_Timer.After(0, function()
-        f:Hide()
-        f:SetAlpha(1)
-    end)
-end
-
-EventRegistry:RegisterCallback("ContainerFrame.OpenBag", function(_, blizzFrame)
-    HideBlizzardFrame(blizzFrame)
-    if not Frame.IsShown() then
-        openedThisCall = true
-        C_Timer.After(0, ClearOpened)
-        Frame.Show()
+local function EachBlizzardBag(fn)
+    if ContainerFrameContainer then
+        fn(ContainerFrameContainer)
+        for _, f in ipairs(ContainerFrameContainer.ContainerFrames or {}) do fn(f) end
     end
-end, ns)
-
--- Blizzard ne voit jamais de sac ouvert : un Toggle rouvre donc toujours côté
--- Blizzard. Si notre cadre était déjà ouvert, c'est une demande de fermeture.
-local function AfterToggle()
-    if not openedThisCall then Frame.Hide() end
-    openedThisCall = false
+    if ContainerFrameCombinedBags then fn(ContainerFrameCombinedBags) end
 end
 
-hooksecurefunc("ToggleAllBags", AfterToggle)
-hooksecurefunc("ToggleBackpack", AfterToggle)
-hooksecurefunc("ToggleBag", AfterToggle)
+EachBlizzardBag(function(f) f:SetParent(hidden) end)
 
-hooksecurefunc("CloseAllBags", function() Frame.Hide() end)
-hooksecurefunc("CloseBackpack", function() Frame.Hide() end)
+-- Ouvert côté Blizzard => notre sac ouvert, sinon fermé.
+local function Sync()
+    if IsAnyBagOpen() then
+        Frame.Show()
+    else
+        Frame.Hide()
+    end
+end
+
+for _, name in ipairs({
+    "OpenAllBags", "CloseAllBags", "ToggleAllBags",
+    "OpenBackpack", "CloseBackpack", "ToggleBackpack",
+    "OpenBag", "CloseBag", "ToggleBag",
+}) do
+    if _G[name] then hooksecurefunc(name, Sync) end
+end
+
+-- Fermeture de notre cadre (X, Échap) : Blizzard repasse à "fermé", sans script
+-- puisque ses cadres ne sont pas visibles.
+ns.On("FRAME_HIDDEN", function()
+    EachBlizzardBag(function(f)
+        if f ~= ContainerFrameContainer and f:IsShown() then f:Hide() end
+    end)
+end)
