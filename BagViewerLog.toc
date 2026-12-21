@@ -71,6 +71,7 @@ modules\bank\Tabs.lua
 modules\bank\MultiTab.lua
 modules\bank\Memory.lua
 modules\bank\Deposit.lua
+modules\bank\Context.lua
 modules\history\Bags.lua
 modules\history\Bank.lua
 modules\history\Warband.lua

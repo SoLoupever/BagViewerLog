@@ -6,7 +6,8 @@ local addonName, ns = ...
 -- utilisation natifs). Les conteneurs virtuels (bag >= ns.VBAG_BASE) se branchent
 -- avec ns.UI.RegisterButtonKind({ matches(bag), create(parent, bag, slot) }) : leur
 -- bouton gère lui-même clic et infobulle ; pas de SetHasItem ni de cooldown.
--- Une instance par cadre (sac, banque) : ns.UI.NewItemButtons().
+-- Une instance par cadre (sac, banque) : ns.UI.NewItemButtons(withContext).
+-- withContext : grise les objets refusés par la banque affichée (sac seulement).
 
 local SetItemButtonQuality, SetItemButtonCount = SetItemButtonQuality, SetItemButtonCount
 local SetItemButtonDesaturated = SetItemButtonDesaturated
@@ -40,7 +41,10 @@ local function KindOf(bag)
     return CONTAINER
 end
 
-function ns.UI.NewItemButtons()
+local MATCH, MISMATCH, NA = ItemButtonUtil.ItemContextMatchResult.Match,
+    ItemButtonUtil.ItemContextMatchResult.Mismatch, ItemButtonUtil.ItemContextMatchResult.DoesNotApply
+
+function ns.UI.NewItemButtons(withContext)
     local IB = {}
 
     local container
@@ -99,6 +103,22 @@ function ns.UI.NewItemButtons()
         cdQueued = true
         C_Timer.After(0.1, RefreshCooldowns)
     end)
+
+    -- Grisage de dépôt : lu par l'overlay natif au prochain SetMatchesSearch.
+    local function SetContext(btn, hasItem)
+        local result = NA
+        if withContext and hasItem and btn.kind.container then
+            local loc = btn.loc
+            if not loc then
+                loc = ItemLocation:CreateEmpty()
+                btn.loc = loc
+            end
+            loc:SetBagAndSlot(btn:GetParent():GetID(), btn:GetID())
+            local ok = ns.BankContext.Allows(loc)
+            if ok ~= nil then result = ok and MATCH or MISMATCH end
+        end
+        btn.itemContextMatchResult = result
+    end
 
     -- Un rendu = Begin, Acquire..., Finish : les boutons déjà affichés le restent.
     function IB.Begin()
@@ -175,6 +195,7 @@ function ns.UI.NewItemButtons()
             if native then btn:UpdateCooldown(entry.icon)
             else SetItemButtonDesaturated(btn, locked) end
         end
+        SetContext(btn, true)
         btn:SetMatchesSearch(ns.Search.Matches(entry))
         ns.UI.ApplyBadges(btn, entry)
     end
@@ -203,6 +224,7 @@ function ns.UI.NewItemButtons()
             Blank(btn, "empty")
             SetItemButtonQuality(btn, nil, nil)
         end
+        SetContext(btn, false)
         btn:SetMatchesSearch(true)
     end
 
@@ -216,6 +238,7 @@ function ns.UI.NewItemButtons()
             ClearItemButtonOverlay(btn)
             Blank(btn, "free")
         end
+        SetContext(btn, false)
         btn:SetMatchesSearch(true)
 
         if fresh or btn.sFree ~= numFree then
@@ -252,7 +275,20 @@ function ns.UI.NewItemButtons()
         end
     end)
 
+    if withContext then
+        ns.On("BANK_CONTEXT_CHANGED", function()
+            for i = 1, nActive do
+                local btn = active[i]
+                local e = btn.entry
+                if e then
+                    SetContext(btn, e.id ~= nil)
+                    btn:SetMatchesSearch(e.id == nil or ns.Search.Matches(e))
+                end
+            end
+        end)
+    end
+
     return IB
 end
 
-ns.UI.ItemButtons = ns.UI.NewItemButtons()
+ns.UI.ItemButtons = ns.UI.NewItemButtons(true)
