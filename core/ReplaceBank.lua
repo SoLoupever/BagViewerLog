@@ -26,9 +26,9 @@ driver:SetScript("OnEvent", function(self, event)
         ns.UI.Bank.Preload()
     elseif event == "BANKFRAME_OPENED" then
         ns.UI.Bank.Show()
-        OpenAllBags()
+        ns.UI.Frame.ShowDirect()
     else
         ns.UI.Bank.Hide()
-        CloseAllBags()
+        ns.UI.Frame.Hide()
     end
 end)
