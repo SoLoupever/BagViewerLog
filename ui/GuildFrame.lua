@@ -59,6 +59,7 @@ local function Build()
     local close = ns.UI.Button(frame, 26, 26, "X")
     close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PAD, -10)
     close:SetScript("OnClick", function() frame:Hide() end)
+    close:SetFrameLevel(close:GetFrameLevel() + 5)   -- au-dessus de la poignée
 
     tabBar = ns.UI.GuildTabBar.New(frame, function(index) ns.Guild.SetFilter(index) end)
     footer = ns.UI.GuildFooter.New(frame, function() ns.Fire("GUILD_BLIZZARD_REQUESTED") end)

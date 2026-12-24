@@ -42,9 +42,7 @@ local function Layout()
         title:SetText(ns.L("HISTORY_TITLE"))
         charBtn:Hide()
     else
-        local label = CharLabel()
-        title:SetText(ns.L("HISTORY_TITLE_FMT"):format(label))
-        charBtn.label:SetText(label)
+        title:SetText(ns.L("HISTORY_TITLE_FMT"):format(CharLabel()))
         charBtn:Show()
     end
 
@@ -72,6 +70,7 @@ local function Build()
     local close = ns.UI.Button(frame, 26, 26, "X")
     close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PAD, -10)
     close:SetScript("OnClick", function() frame:Hide() end)
+    close:SetFrameLevel(close:GetFrameLevel() + 5)   -- au-dessus de la poignée
 
     for i, def in ipairs(ns.History.GetViews()) do
         local b = ns.UI.Button(frame, 110, 26, ns.L(def.labelKey))
@@ -85,11 +84,15 @@ local function Build()
         viewBtns[i] = b
     end
 
-    charBtn = ns.UI.Button(frame, 200, 26, "")
+    charBtn = ns.UI.IconButton(frame, 26, "personnage")
     charBtn:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PAD, -44)
-    charBtn.label:SetWidth(192)
-    charBtn.label:SetWordWrap(false)
     charBtn:SetScript("OnClick", function(s) ns.Fire("HISTORY_PICK_CHAR", s) end)
+    charBtn:HookScript("OnEnter", function(s)
+        GameTooltip:SetOwner(s, "ANCHOR_TOP")
+        GameTooltip:AddLine(ns.L("HISTORY_CHAR_TIP"), 1, 1, 1)
+        GameTooltip:Show()
+    end)
+    charBtn:HookScript("OnLeave", GameTooltip_Hide)
 
     local scroll = ns.UI.ScrollFrame(frame)
     scroll:SetPoint("TOPLEFT",     frame, "TOPLEFT",     PAD, -TOP_CHROME)

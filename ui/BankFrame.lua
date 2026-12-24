@@ -165,6 +165,7 @@ local function Build()
     local close = ns.UI.Button(frame, 26, 26, "X")
     close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PAD, -10)
     close:SetScript("OnClick", function() frame:Hide() end)
+    close:SetFrameLevel(close:GetFrameLevel() + 5)   -- au-dessus de la poignée
 
     local bar = CreateFrame("Frame", nil, frame)
     bar:SetSize(300, 26)
