@@ -12,6 +12,19 @@ local addonName, ns = ...
 local SetItemButtonQuality, SetItemButtonCount = SetItemButtonQuality, SetItemButtonCount
 local SetItemButtonDesaturated = SetItemButtonDesaturated
 
+-- Quantité d'un bouton natif. Pas de SetItemButtonCount : il écrit btn.count, que le
+-- clic droit chez un marchand relit (objets remboursables) => UseContainerItem refusé.
+local function SetNativeCount(btn, count)
+    local fs = btn.Count
+    if count and count > 1 then
+        fs:SetText(GetFormattedItemQuantity(count))
+        fs:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB())
+        fs:Show()
+    else
+        fs:Hide()
+    end
+end
+
 local CONTAINER = {
     container = true,
     create = function(parent, _, slot)
@@ -191,9 +204,13 @@ function ns.UI.NewItemButtons(withContext)
             if native then btn:SetHasItem(entry.icon) end
             btn:SetItemButtonTexture(entry.icon)
             SetItemButtonQuality(btn, quality, link)
-            SetItemButtonCount(btn, count)
-            if native then btn:UpdateCooldown(entry.icon)
-            else SetItemButtonDesaturated(btn, locked) end
+            if native then
+                SetNativeCount(btn, count)
+                btn:UpdateCooldown(entry.icon)
+            else
+                SetItemButtonCount(btn, count)
+                SetItemButtonDesaturated(btn, locked)
+            end
         end
         SetContext(btn, true)
         btn:SetMatchesSearch(ns.Search.Matches(entry))
@@ -207,11 +224,12 @@ function ns.UI.NewItemButtons(withContext)
         if btn.kind.container then
             btn:SetHasItem(nil)
             btn:UpdateCooldown(nil)
+            SetNativeCount(btn, 0)
         else
             SetItemButtonDesaturated(btn, false)
+            SetItemButtonCount(btn, 0)
         end
         btn:SetItemButtonTexture(nil)
-        SetItemButtonCount(btn, 0)
         ns.UI.HideBadges(btn)
     end
 
