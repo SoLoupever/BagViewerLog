@@ -49,6 +49,7 @@ modules\Reagent.lua
 modules\Keystone.lua
 modules\Tier.lua
 modules\Vendor.lua
+modules\SoldSlots.lua
 modules\Hearthstone.lua
 modules\Toy.lua
 modules\EquipSets.lua
@@ -100,10 +101,12 @@ ui\ItemButtons.lua
 ui\DropZone.lua
 ui\buttons\Guild.lua
 ui\buttons\History.lua
+ui\buttons\Sold.lua
 ui\Sections.lua
 ui\PlusSlots.lua
 ui\CategoryGrid.lua
 ui\widgets\SearchBox.lua
+ui\widgets\SearchClear.lua
 ui\widgets\SortButton.lua
 ui\widgets\BagsButton.lua
 ui\widgets\OptionsButton.lua

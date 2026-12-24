@@ -132,6 +132,8 @@ ns.locales["frFR"] = {
     THEME_BLIZZARD         = "Blizzard",
 
     SEARCH_PLACEHOLDER = "Rechercher...",
+    SEARCH_CLEAR = "Effacer la recherche",
+    SOLD_SLOT_TIP = "Objet vendu",
     SEARCH_HELP_TITLE    = "Recherche avancée",
     SEARCH_HELP_NAME     = "Plusieurs mots : le nom doit tous les contenir",
     SEARCH_HELP_QUALITY  = "q:épique, q:>=3, q:rare-épique : qualité",

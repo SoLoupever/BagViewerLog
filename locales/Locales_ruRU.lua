@@ -132,6 +132,8 @@ ns.locales["ruRU"] = {
     THEME_BLIZZARD         = "Blizzard",
 
     SEARCH_PLACEHOLDER = "Поиск...",
+    SEARCH_CLEAR = "Очистить поиск",
+    SOLD_SLOT_TIP = "Предмет продан",
     SEARCH_HELP_TITLE    = "Расширенный поиск",
     SEARCH_HELP_NAME     = "Несколько слов: название должно содержать их все",
     SEARCH_HELP_QUALITY  = "q:epic, q:>=3, q:rare-epic: качество",

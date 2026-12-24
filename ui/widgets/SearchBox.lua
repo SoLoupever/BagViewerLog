@@ -44,6 +44,7 @@ ns.UI.RegisterWidget({
             box:ClearFocus()
         end)
 
+        ns.Fire("SEARCHBOX_CREATED", box)
         return box
     end,
 })

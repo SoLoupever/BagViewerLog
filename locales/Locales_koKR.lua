@@ -132,6 +132,8 @@ ns.locales["koKR"] = {
     THEME_BLIZZARD         = "블리자드",
 
     SEARCH_PLACEHOLDER = "검색...",
+    SEARCH_CLEAR = "검색 지우기",
+    SOLD_SLOT_TIP = "판매한 아이템",
     SEARCH_HELP_TITLE    = "고급 검색",
     SEARCH_HELP_NAME     = "여러 단어: 이름에 모두 포함되어야 함",
     SEARCH_HELP_QUALITY  = "q:epic, q:>=3, q:rare-epic: 품질",

@@ -132,6 +132,8 @@ ns.locales["zhCN"] = {
     THEME_BLIZZARD         = "暴雪",
 
     SEARCH_PLACEHOLDER = "搜索...",
+    SEARCH_CLEAR = "清除搜索",
+    SOLD_SLOT_TIP = "物品已出售",
     SEARCH_HELP_TITLE    = "高级搜索",
     SEARCH_HELP_NAME     = "多个词：名称必须包含所有词",
     SEARCH_HELP_QUALITY  = "q:epic, q:>=3, q:rare-epic：品质",
