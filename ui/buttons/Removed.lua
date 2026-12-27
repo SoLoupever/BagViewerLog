@@ -1,10 +1,10 @@
 local addonName, ns = ...
 
--- Case d'un objet vendu (modules/SoldSlots.lua) : croix, sans action.
+-- Case d'un objet retiré (modules/RemovedSlots.lua) : croix, sans action.
 
 local function OnEnter(self)
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-    GameTooltip:SetText(ns.L("SOLD_SLOT_TIP"))
+    GameTooltip:SetText(ns.L("REMOVED_SLOT_TIP"))
     GameTooltip:Show()
 end
 

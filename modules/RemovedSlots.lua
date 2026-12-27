@@ -1,12 +1,12 @@
 local addonName, ns = ...
 
--- Vente au marchand : l'objet vendu laisse une case "X" à sa place jusqu'à la
--- fermeture du sac (vue catégories).
+-- Objet sorti du sac (vente, destruction, dépôt...) : case "X" à sa place
+-- jusqu'à la fermeture du sac ou un tri (vue catégories).
 
-ns.GHOST_BAG = -100   -- conteneur virtuel des cases vendues
+ns.GHOST_BAG = -100   -- conteneur virtuel des cases "X"
 local GHOST_BAG = ns.GHOST_BAG
 
-local merchant, active, started = false, false, false
+local started = false
 local last = {}       -- catégorie -> cases affichées au rendu précédent
 local nGhost = 0
 local hadFree, hadReagent
@@ -25,7 +25,8 @@ end
 local function Start(snap)
     if started then return end
     started = true
-    hadFree, hadReagent = #snap.free > 0, #snap.freeReagent > 0
+    hadFree = #snap.free > 0
+    hadReagent = snap.freeReagent ~= nil and #snap.freeReagent > 0
 end
 
 local function Capture(groups)
@@ -53,8 +54,16 @@ local function Sum(lists)
     return t
 end
 
+local function Lost(before, after)
+    for id, n in pairs(before) do
+        if (after[id] or 0) < n then return true end
+    end
+end
+
 local function Restore(groups)
     local before, after = Sum(last), Sum(groups)
+    -- Simple déplacement sans X : l'ordre du jeu reste.
+    if nGhost == 0 and not Lost(before, after) then return end
     local at, out = {}, {}
 
     for cat, recs in pairs(last) do
@@ -90,6 +99,10 @@ local function Restore(groups)
                         break
                     end
                 end
+                -- Échange (équipement) : le nouvel objet prend la case.
+                if not out[i] and at[Key(r)] then
+                    out[i], at[Key(r)] = at[Key(r)], nil
+                end
                 if not out[i] and (after[r.id] or 0) < before[r.id] then
                     nGhost = nGhost + 1
                     out[i] = { bag = GHOST_BAG, slot = nGhost }
@@ -111,29 +124,17 @@ end
 
 ns.On("INVENTORY_GROUPED", function(groups)
     if ns.View.GetCurrentID() ~= "category" then return Reset() end
-    if not (merchant or nGhost > 0) then return end
     local snap = ns.Inventory.Get()
     if started then Restore(groups) else Start(snap) end
     Capture(groups)
-    -- Pas de bloc "Vide" apparu à cause d'une vente : la fenêtre ne bouge pas.
+    -- Pas de bloc "Vide" apparu après un retrait : la fenêtre ne bouge pas.
     snap.hideFree    = nGhost > 0 and not hadFree
     snap.hideReagent = nGhost > 0 and not hadReagent
 end)
 
-ns.On("INVENTORY_ACTIVE", function(on)
-    active = on
-    Reset()
-end)
+ns.On("INVENTORY_ACTIVE", Reset)
 
-local frame = CreateFrame("Frame")
-frame:RegisterEvent("MERCHANT_SHOW")
-frame:RegisterEvent("MERCHANT_CLOSED")
-frame:SetScript("OnEvent", function(_, event)
-    merchant = event == "MERCHANT_SHOW"
-    if merchant and active and ns.View.GetCurrentID() == "category" then
-        local snap = ns.Inventory.Get()
-        if nGhost == 0 then started = false end
-        Start(snap)
-        Capture(snap.groups)
-    end
-end)
+-- Un tri réorganise tout : les X sont retirés.
+if C_Container.SortBags then
+    hooksecurefunc(C_Container, "SortBags", Reset)
+end

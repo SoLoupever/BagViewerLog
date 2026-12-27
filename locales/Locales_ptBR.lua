@@ -133,7 +133,7 @@ ns.locales["ptBR"] = {
 
     SEARCH_PLACEHOLDER = "Buscar...",
     SEARCH_CLEAR = "Limpar busca",
-    SOLD_SLOT_TIP = "Item vendido",
+    REMOVED_SLOT_TIP = "Item removido",
     SEARCH_HELP_TITLE    = "Busca avançada",
     SEARCH_HELP_NAME     = "Várias palavras: o nome deve conter todas",
     SEARCH_HELP_QUALITY  = "q:epic, q:>=3, q:rare-epic: qualidade",

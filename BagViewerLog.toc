@@ -49,7 +49,7 @@ modules\Reagent.lua
 modules\Keystone.lua
 modules\Tier.lua
 modules\Vendor.lua
-modules\SoldSlots.lua
+modules\RemovedSlots.lua
 modules\Hearthstone.lua
 modules\Toy.lua
 modules\EquipSets.lua
@@ -101,7 +101,7 @@ ui\ItemButtons.lua
 ui\DropZone.lua
 ui\buttons\Guild.lua
 ui\buttons\History.lua
-ui\buttons\Sold.lua
+ui\buttons\Removed.lua
 ui\Sections.lua
 ui\PlusSlots.lua
 ui\CategoryGrid.lua
