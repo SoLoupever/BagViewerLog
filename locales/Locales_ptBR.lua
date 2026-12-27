@@ -186,4 +186,13 @@ ns.locales["ptBR"] = {
     CAT_FREE           = "Vazio",
 
     KEYSTONE_LEVEL_FMT = "+%d",
+
+    HISTORY_SEARCH_PLACEHOLDER = "Buscar em todos os personagens...",
+    HISTORY_SEARCH_TITLE       = "Busca: todos os personagens",
+    HISTORY_SEARCH_LIMIT_FMT   = "Busca: primeiros %d resultados",
+    HISTORY_SEARCH_NONE        = "Nenhum item encontrado",
+    HISTORY_SEARCH_HELP_CHAR   = "Início do nome de um personagem (3 letras): somente os itens dele",
+    OPT_LOCK                   = "Bloqueio de itens",
+    OPT_LOCK_DESC              = "Alt + clique esquerdo em um item para bloqueá-lo ou desbloqueá-lo. Um item bloqueado não é vendido com o clique direito nem na venda de uma categoria.",
+    LOCK_BLOCKED               = "Item bloqueado: Alt + clique esquerdo para desbloquear",
 }

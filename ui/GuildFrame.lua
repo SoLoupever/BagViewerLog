@@ -16,7 +16,7 @@ local TOP_CHROME, BOTTOM_CHROME = 80, 52
 local CONTENT_W = COLS * SLOT + (COLS - 1) * GAP
 local FRAME_W   = PAD * 2 + CONTENT_W + SCROLLBAR_W
 
-local frame, content, emptyText, title, Grid, tabBar, footer
+local frame, content, scroll, emptyText, title, Grid, tabBar, footer
 local keepInteraction = false
 
 local function Title()
@@ -38,7 +38,9 @@ local function Layout()
     local contentH = Grid.Render(snap, { holding = ns.Cursor.GetItemID() ~= nil })
     content:SetHeight(contentH)
     emptyText:SetShown(not viewable)
-    frame:SetHeight(math.min(contentH + TOP_CHROME + BOTTOM_CHROME, UIParent:GetHeight()))
+    local total, cap = contentH + TOP_CHROME + BOTTOM_CHROME, UIParent:GetHeight()
+    local g = ns.UI.ScrollGutter(scroll, total > cap + 1, SCROLLBAR_W, PAD, BOTTOM_CHROME)
+    frame:SetSize(PAD * 2 + CONTENT_W + g, math.min(total, cap))
 end
 
 local function Build()
@@ -64,7 +66,7 @@ local function Build()
     tabBar = ns.UI.GuildTabBar.New(frame, function(index) ns.Guild.SetFilter(index) end)
     footer = ns.UI.GuildFooter.New(frame, function() ns.Fire("GUILD_BLIZZARD_REQUESTED") end)
 
-    local scroll = ns.UI.ScrollFrame(frame)
+    scroll = ns.UI.ScrollFrame(frame)
     scroll:SetPoint("TOPLEFT",     frame, "TOPLEFT",     PAD, -TOP_CHROME)
     scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + SCROLLBAR_W), BOTTOM_CHROME)
 

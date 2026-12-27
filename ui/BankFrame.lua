@@ -32,6 +32,7 @@ local typeBtns = {}
 local curType
 local topChrome = TOP_CHROME
 local capH   -- hauteur max choisie (ns.Resize), nil : écran
+local gridW = CONTENT_W   -- largeur de grille choisie
 local EMPTY_SNAP = { groups = {}, free = {}, slots = {}, numTabs = 0 }
 local OPTS = {}
 
@@ -62,8 +63,8 @@ local function SetTopChrome(h)
     if h == topChrome then return end
     topChrome = h
     scroll:ClearAllPoints()
-    scroll:SetPoint("TOPLEFT",     frame, "TOPLEFT",     PAD, -h)
-    scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + SCROLLBAR_W), BOTTOM_CHROME)
+    scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, -h)
+    ns.UI.ScrollGutter(scroll, true, SCROLLBAR_W, PAD, BOTTOM_CHROME)   -- ajusté par Layout
 end
 
 local function Layout()
@@ -92,7 +93,11 @@ local function Layout()
     content:SetHeight(contentH)
     emptyText:SetShown(snap.numTabs == 0)
     -- La fenêtre suit le contenu, plafonnée à la hauteur de l'écran.
-    frame:SetHeight(math.min(contentH + topChrome + BOTTOM_CHROME, capH or math.huge, UIParent:GetHeight()))
+    local total = contentH + topChrome + BOTTOM_CHROME
+    local cap = math.min(capH or math.huge, UIParent:GetHeight())
+    local g = ns.UI.ScrollGutter(scroll, total > cap + 1, SCROLLBAR_W, PAD, BOTTOM_CHROME)
+    frame:SetWidth(PAD * 2 + gridW + g)
+    frame:SetHeight(math.min(total, cap))
 end
 
 -- Applique la taille choisie : colonnes (largeur) et hauteur max.
@@ -100,9 +105,8 @@ local function ApplySize()
     local cols, maxH = ns.Resize.Get(M.id)
     cols = math.max(MIN_COLS, cols or COLS)
     capH = maxH
-    local w = ContentW(cols)
-    frame:SetWidth(PAD * 2 + w + SCROLLBAR_W)
-    content:SetWidth(w)
+    gridW = ContentW(cols)
+    content:SetWidth(gridW)
     Grid.SetMetrics(ns.UI.GetMetrics("standard"), cols)
 end
 
@@ -202,6 +206,7 @@ local function Build()
     local grip = ns.UI.ResizeGrip.New(frame, {
         frame   = function() return frame end,
         metrics = function() return M end,
+        gutter  = function() return scroll.bvlGutter end,
         descKey = "BANK_RESIZE_DESC",
     })
     grip:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, PAD)
@@ -252,7 +257,8 @@ local function Build()
             if frame:IsShown() then Layout() end
         end)
     end
-    for _, ev in ipairs({ "CURSOR_ITEM_CHANGED", "ASSIGN_CHANGED", "CATEGORIES_CHANGED" }) do
+    for _, ev in ipairs({ "CURSOR_ITEM_CHANGED", "ASSIGN_CHANGED", "CATEGORIES_CHANGED",
+                          "LOCK_CHANGED" }) do
         ns.On(ev, QueueLayout)
     end
 end

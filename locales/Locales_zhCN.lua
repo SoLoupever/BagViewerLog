@@ -186,4 +186,13 @@ ns.locales["zhCN"] = {
     CAT_FREE           = "空",
 
     KEYSTONE_LEVEL_FMT = "+%d",
+
+    HISTORY_SEARCH_PLACEHOLDER = "搜索所有角色...",
+    HISTORY_SEARCH_TITLE       = "搜索：所有角色",
+    HISTORY_SEARCH_LIMIT_FMT   = "搜索：前 %d 个结果",
+    HISTORY_SEARCH_NONE        = "未找到物品",
+    HISTORY_SEARCH_HELP_CHAR   = "角色名开头：仅显示该角色的物品",
+    OPT_LOCK                   = "物品锁定",
+    OPT_LOCK_DESC              = "Alt + 左键点击物品可锁定或解锁。锁定的物品不会因右键点击或分类出售而卖出。",
+    LOCK_BLOCKED               = "物品已锁定：Alt + 左键点击解锁",
 }

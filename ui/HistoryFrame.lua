@@ -1,7 +1,8 @@
 local addonName, ns = ...
 
 -- Fenêtre « Historique » : sacs, banque et bataillon lus dans les données de
--- ViewerLog (lecture seule). Vues et snapshots viennent de ns.History ; elle
+-- ViewerLog (lecture seule). Vues et snapshots viennent de ns.History.
+-- Champ de recherche : tous les personnages à la fois (ns.HistorySearch). Elle
 -- s'ouvre par HISTORY_OPEN(vue) / HISTORY_TOGGLE(vue), sans connaître les boutons.
 
 local C  = ns.UI.Colors
@@ -14,7 +15,7 @@ local TOP_CHROME, BOTTOM_CHROME = 80, 24
 local CONTENT_W = COLS * SLOT + (COLS - 1) * GAP
 local FRAME_W   = PAD * 2 + CONTENT_W + SCROLLBAR_W
 
-local frame, content, emptyText, title, charBtn, Grid
+local frame, content, scroll, emptyText, title, charBtn, searchBox, Grid
 local viewBtns = {}
 local curView = "bags"
 
@@ -31,14 +32,29 @@ local function CharLabel()
     return color and color:WrapTextInColorCode(name) or name
 end
 
+local OPTS = { holding = false }
+
 local function Layout()
     local def = ns.History.GetView(curView)
     if not def then return end
-    local snap = ns.History.Get(curView)
+    local searching = ns.HistorySearch.IsActive()
+    local snap
+    if searching then
+        snap, OPTS.view = ns.HistorySearch.Get()
+    else
+        snap, OPTS.view = ns.History.Get(curView), nil
+    end
 
-    for i = 1, #viewBtns do Highlight(viewBtns[i], viewBtns[i].viewID == curView) end
+    for i = 1, #viewBtns do
+        Highlight(viewBtns[i], not searching and viewBtns[i].viewID == curView)
+    end
 
-    if def.shared then
+    emptyText:SetText(ns.L(searching and "HISTORY_SEARCH_NONE" or "HISTORY_EMPTY"))
+    if searching then
+        title:SetText(snap.limited and ns.L("HISTORY_SEARCH_LIMIT_FMT"):format(snap.count)
+            or ns.L("HISTORY_SEARCH_TITLE"))
+        charBtn:Show()
+    elseif def.shared then
         title:SetText(ns.L("HISTORY_TITLE"))
         charBtn:Hide()
     else
@@ -46,10 +62,18 @@ local function Layout()
         charBtn:Show()
     end
 
-    local contentH = Grid.Render(snap, { holding = false })
+    local contentH = Grid.Render(snap, OPTS)
     content:SetHeight(contentH)
     emptyText:SetShown(snap.count == 0)
-    frame:SetHeight(math.min(contentH + TOP_CHROME + BOTTOM_CHROME, UIParent:GetHeight()))
+    local total, cap = contentH + TOP_CHROME + BOTTOM_CHROME, UIParent:GetHeight()
+    local g = ns.UI.ScrollGutter(scroll, total > cap + 1, SCROLLBAR_W, PAD, BOTTOM_CHROME)
+    frame:SetSize(PAD * 2 + CONTENT_W + g, math.min(total, cap))
+end
+
+-- Retour à la vue normale.
+local function ClearSearch()
+    searchBox:SetText("")
+    ns.HistorySearch.Set("")   -- OnTextChanged n'arrive qu'à l'image suivante
 end
 
 local function Build()
@@ -79,6 +103,8 @@ local function Build()
         b:SetScript("OnLeave", function(s) Highlight(s, s.selected) end)
         b:SetScript("OnClick", function(s)
             curView = s.viewID
+            ClearSearch()
+            scroll:SetVerticalScroll(0)
             Layout()
         end)
         viewBtns[i] = b
@@ -94,7 +120,14 @@ local function Build()
     end)
     charBtn:HookScript("OnLeave", GameTooltip_Hide)
 
-    local scroll = ns.UI.ScrollFrame(frame)
+    searchBox = ns.UI.SearchBox(frame, {
+        hintKey = "HISTORY_SEARCH_PLACEHOLDER", helpKey = "HISTORY_SEARCH_HELP_CHAR",
+        onText = ns.HistorySearch.Set,
+    })
+    searchBox:SetPoint("LEFT", viewBtns[#viewBtns], "RIGHT", 12, 0)
+    searchBox:SetPoint("RIGHT", charBtn, "LEFT", -6, 0)
+
+    scroll = ns.UI.ScrollFrame(frame)
     scroll:SetPoint("TOPLEFT",     frame, "TOPLEFT",     PAD, -TOP_CHROME)
     scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + SCROLLBAR_W), BOTTOM_CHROME)
 
@@ -110,13 +143,14 @@ local function Build()
     emptyText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     emptyText:SetPoint("CENTER", frame, "CENTER", 0, 0)
     emptyText:SetTextColor(C.textDim[1], C.textDim[2], C.textDim[3], 1)
-    emptyText:SetText(ns.L("HISTORY_EMPTY"))
 
     frame:SetScript("OnShow", function()
         ns.History.SetActive(true)
         Layout()
     end)
     frame:SetScript("OnHide", function()
+        ClearSearch()
+        searchBox:ClearFocus()
         ns.History.SetActive(false)
         IB.ReleaseAll()
     end)
@@ -124,7 +158,10 @@ end
 
 local function Open(view)
     if not frame then Build() end
-    if view and ns.History.GetView(view) then curView = view end
+    if view and ns.History.GetView(view) then
+        curView = view
+        ClearSearch()
+    end
     if frame:IsShown() then Layout() else frame:Show() end
 end
 
@@ -136,6 +173,17 @@ ns.On("HISTORY_TOGGLE", function(view)
     else
         Open(view)
     end
+end)
+
+-- Autre personnage choisi : on montre ses sacs, pas les résultats.
+ns.On("HISTORY_CHANGED", function()
+    if frame then ClearSearch() end
+end)
+
+ns.On("HISTORY_SEARCH_CHANGED", function()
+    if not frame or not frame:IsShown() then return end
+    scroll:SetVerticalScroll(0)
+    Layout()
 end)
 
 -- Personnage, classement : un seul rendu par événement, fenêtre ouverte seulement.

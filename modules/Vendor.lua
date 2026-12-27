@@ -1,7 +1,8 @@
 local addonName, ns = ...
 
 -- Vente groupée : clic droit sur une catégorie du sac, marchand ouvert.
--- Vend au plus MAX_SELL emplacements, dans l'ordre d'affichage.
+-- Vend au plus MAX_SELL emplacements, dans l'ordre d'affichage, sauf les objets
+-- verrouillés (ns.Lock).
 -- Écoute CATEGORY_CONTEXT (liste d'entrées) ; ne connaît aucun widget.
 
 local MAX_SELL = 5
@@ -20,7 +21,8 @@ function ns.Vendor.Sell(list)
         local e = list[i]
         local info = GetInfo(e.bag, e.slot)
         -- Emplacement relu en direct : le snapshot peut avoir un léger retard.
-        if info and info.itemID == e.id and not info.hasNoValue and not info.isLocked then
+        if info and info.itemID == e.id and not info.hasNoValue and not info.isLocked
+           and not ns.Lock.Is(e) then
             Use(e.bag, e.slot)
             sold = sold + 1
         end

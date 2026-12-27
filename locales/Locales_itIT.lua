@@ -186,4 +186,13 @@ ns.locales["itIT"] = {
     CAT_FREE           = "Vuoto",
 
     KEYSTONE_LEVEL_FMT = "+%d",
+
+    HISTORY_SEARCH_PLACEHOLDER = "Cerca su tutti i personaggi...",
+    HISTORY_SEARCH_TITLE       = "Ricerca: tutti i personaggi",
+    HISTORY_SEARCH_LIMIT_FMT   = "Ricerca: primi %d risultati",
+    HISTORY_SEARCH_NONE        = "Nessun oggetto trovato",
+    HISTORY_SEARCH_HELP_CHAR   = "Inizio del nome di un personaggio (3 lettere): solo i suoi oggetti",
+    OPT_LOCK                   = "Blocco oggetti",
+    OPT_LOCK_DESC              = "Alt + clic sinistro su un oggetto per bloccarlo o sbloccarlo. Un oggetto bloccato non viene venduto con il clic destro né vendendo una categoria.",
+    LOCK_BLOCKED               = "Oggetto bloccato: Alt + clic sinistro per sbloccarlo",
 }

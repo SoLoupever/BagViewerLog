@@ -6,6 +6,7 @@ local addonName, ns = ...
 
 local BAR_W, THUMB_W, TRACK_W = 8, 6, 4
 local OFFSET_X, INSET, MIN_THUMB = 10, 2, 24
+local MIN_RANGE = 2   -- en dessous (arrondis de mise à l'échelle), tout est visible
 
 local bars = {}   -- toutes les barres créées
 
@@ -29,6 +30,10 @@ end
 -- Hauteur du thumb proportionnelle à la part visible du contenu.
 local function Fit(scroll)
     local bar = scroll.ScrollBar
+    if scroll:GetVerticalScrollRange() < MIN_RANGE then
+        bar:Hide()
+        return
+    end
     local h, view = bar:GetHeight(), scroll:GetHeight()
     if h <= 0 or view <= 0 then return end
     local ratio = view / (view + scroll:GetVerticalScrollRange())
@@ -78,6 +83,16 @@ function ns.UI.ScrollFrame(parent)
     local scroll = CreateFrame("ScrollFrame", nil, parent, "UIPanelScrollFrameTemplate")
     Skin(scroll)
     return scroll
+end
+
+-- Colonne réservée à la barre, à droite de scroll : rendue à la fenêtre quand
+-- tout le contenu est visible (needed = false). right, bottom : marges du cadre.
+-- Renvoie la largeur occupée ; relue par la poignée (scroll.bvlGutter).
+function ns.UI.ScrollGutter(scroll, needed, width, right, bottom)
+    local g = needed and width or 0
+    scroll.bvlGutter = g
+    scroll:SetPoint("BOTTOMRIGHT", scroll:GetParent(), "BOTTOMRIGHT", -(right + g), bottom)
+    return g
 end
 
 ns.On("APPEARANCE_CHANGED", function()
