@@ -37,8 +37,9 @@ end
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("MERCHANT_SHOW")
 frame:RegisterEvent("MERCHANT_CLOSED")
+frame:RegisterEvent("PLAYER_REGEN_ENABLED")   -- cadres non créés pendant le combat
 frame:SetScript("OnEvent", function(_, event)
-    open = event == "MERCHANT_SHOW"
+    if event ~= "PLAYER_REGEN_ENABLED" then open = event == "MERCHANT_SHOW" end
     for btn in pairs(locked) do
         local g = Guard(btn)
         if g then g:SetShown(open) end
