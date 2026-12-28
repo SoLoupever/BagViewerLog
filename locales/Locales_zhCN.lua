@@ -130,6 +130,8 @@ ns.locales["zhCN"] = {
     APPEARANCE_PERCENT_FMT = "%d%%",
     THEME_BAGVIEWERLOG     = "BagViewerLog",
     THEME_BLIZZARD         = "暴雪",
+    THEME_ELVUI            = "ElvUI",
+    THEME_ELLESMEREUI      = "EllesmereUI",
 
     SEARCH_PLACEHOLDER = "搜索...",
     SEARCH_CLEAR = "清除搜索",

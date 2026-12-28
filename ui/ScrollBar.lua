@@ -20,8 +20,8 @@ end
 local function Paint(bar, force)
     local t = ns.UI.CurrentTheme()
     local sb = t.scrollbar
-    if not sb or (bar.bvlTheme == t.id and not force) then return end
-    bar.bvlTheme = t.id
+    if not sb or (bar.bvlTheme == t.key and not force) then return end
+    bar.bvlTheme = t.key
     local c = sb.track
     bar.bvlTrack:SetColorTexture(c[1], c[2], c[3], c[4])
     PaintThumb(bar)

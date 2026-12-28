@@ -13,7 +13,7 @@ ns.UI.RegisterWidget({
         local views = ns.View.GetAll()
         box:SetHeight(HEAD_H + #views * STEP)
 
-        local head = box:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        local head = ns.UI.Font(box:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"))
         head:SetPoint("TOPLEFT", INSET + 2, -INSET)
         head:SetTextColor(C.textDim[1], C.textDim[2], C.textDim[3], 1)
         head:SetText(ns.L("VIEW_TITLE"))

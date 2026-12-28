@@ -30,6 +30,7 @@ ns.UI.RegisterWidget({
             ns.BankTabs.SetMulti(not ns.BankTabs.IsMulti())
         end)
 
+        b.bvlPaint = Mark
         ns.On("BANK_TAB_CHANGED", Mark)
         Mark()
         return b

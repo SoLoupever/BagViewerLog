@@ -77,9 +77,9 @@ local function Build()
     _G["BagViewerLogOptions"] = frame
     table.insert(UISpecialFrames, "BagViewerLogOptions")
 
-    local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    local title = ns.UI.Font(frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge"))
     title:SetPoint("TOP", 0, -15)
-    title:SetTextColor(C.text[1], C.text[2], C.text[3], 1)
+    ns.UI.Tint(title, "SetTextColor", "text")
     title:SetText(ns.L("OPTIONS_TITLE"))
 
     local close = ns.UI.Button(frame, 28, 28, "X")
@@ -90,7 +90,7 @@ local function Build()
     sep:SetHeight(1)
     sep:SetPoint("TOPLEFT", 0, -HEAD_H)
     sep:SetPoint("TOPRIGHT", 0, -HEAD_H)
-    sep:SetColorTexture(C.innerBorder[1], C.innerBorder[2], C.innerBorder[3], 1)
+    ns.UI.Tint(sep, "SetColorTexture", "innerBorder")
 
     local pages = ns.UI.GetOptionsPages()
     local bar = ns.UI.Flat(frame, "inner", "innerBorder")
@@ -118,6 +118,10 @@ ns.On("OPTIONS_TOGGLE", function(pageID)
     end
     if pageID then current = pageID end
     if frame:IsShown() then Select(current) else frame:Show() end
+end)
+
+ns.On("APPEARANCE_CHANGED", function()
+    if frame then Mark() end
 end)
 
 ns.On("FRAME_HIDDEN", function()

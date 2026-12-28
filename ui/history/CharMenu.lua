@@ -40,7 +40,7 @@ local function Row(i)
     r.check:SetPoint("LEFT", 0, 0)
     r.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
 
-    r.text = r:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    r.text = ns.UI.Font(r:CreateFontString(nil, "OVERLAY", "GameFontHighlight"))
     r.text:SetPoint("RIGHT", -2, 0)
     r.text:SetJustifyH("LEFT")
     r.text:SetWordWrap(false)
@@ -117,7 +117,7 @@ local function Build()
     box:SetPoint("TOPLEFT", PAD, -PAD)
     box:SetPoint("TOPRIGHT", -PAD, -PAD)
 
-    hint = box:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+    hint = ns.UI.Font(box:CreateFontString(nil, "OVERLAY", "GameFontDisable"))
     hint:SetPoint("LEFT", 8, 0)
     hint:SetText(ns.L("CHAR_SEARCH_PLACEHOLDER"))
 
@@ -129,7 +129,7 @@ local function Build()
     content:SetSize(LIST_W, 1)
     scroll:SetScrollChild(content)
 
-    emptyText = frame:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+    emptyText = ns.UI.Font(frame:CreateFontString(nil, "OVERLAY", "GameFontDisable"))
     emptyText:SetPoint("BOTTOM", 0, PAD + 4)
     emptyText:SetText(ns.L("CHAR_SEARCH_NONE"))
 

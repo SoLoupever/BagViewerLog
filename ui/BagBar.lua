@@ -81,6 +81,7 @@ end
 local function Build()
     local n = LAST_BAG - FIRST_BAG + 1
     bar = ns.UI.Flat(UIParent, "bg", "border")
+    bar.bvlNoHeader = true
     ns.UI.Surface(bar)
     bar:SetFrameStrata("HIGH")
     bar:SetSize(PAD * 2 + n * SIZE + (n - 1) * GAP, PAD * 2 + SIZE)
@@ -91,6 +92,7 @@ local function Build()
         s:SetSize(SIZE, SIZE)
         s:SetPoint("LEFT", bar, "LEFT", PAD + bag * (SIZE + GAP), 0)
         s.bag = bag
+        s.bvlPaint = UpdateSlot
 
         s.icon = s:CreateTexture(nil, "ARTWORK")
         s.icon:SetPoint("TOPLEFT", 3, -3)

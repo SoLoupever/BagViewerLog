@@ -6,7 +6,6 @@ local addonName, ns = ...
 -- Les catégories de base sont listées mais non modifiables. Saisie et
 -- confirmation : popups Blizzard GENERIC_INPUT_BOX / GENERIC_CONFIRMATION.
 
-local C = ns.UI.Colors
 local K = ns.UI.OptionsKit
 
 local PAD, COL_GAP, IP, STEP = 16, 16, 12, 28
@@ -144,12 +143,12 @@ local function BuildRight()
     countPill = K.Pill(card, true)
     countPill:SetPoint("TOPRIGHT", -IP, -26)
 
-    panelName = card:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    panelName = ns.UI.Font(card:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge"))
     panelName:SetPoint("TOPLEFT", IP, -28)
     panelName:SetPoint("RIGHT", countPill, "LEFT", -8, 0)
     panelName:SetJustifyH("LEFT")
     panelName:SetWordWrap(false)
-    panelName:SetTextColor(C.text[1], C.text[2], C.text[3], 1)
+    ns.UI.Tint(panelName, "SetTextColor", "text")
 
     -- Actions : deux colonnes.
     local cardW = page:GetWidth() - PAD * 2 - LEFT_W - COL_GAP
@@ -227,9 +226,9 @@ local function BuildRight()
     local addHead = K.Heading(card, ns.L("MENU_ADD_BY_ID"))
     addHead:SetPoint("BOTTOMLEFT", IP, IP + FIELD_H + 8)
 
-    status = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    status = ns.UI.Font(card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
     status:SetPoint("BOTTOMRIGHT", -IP, IP + FIELD_H + 8)
-    status:SetTextColor(C.danger[1], C.danger[2], C.danger[3], 1)
+    ns.UI.Tint(status, "SetTextColor", "danger")
     status:Hide()
 
     btnAddItem = K.Button(card, 118, FIELD_H, ns.L("MENU_ADD_ITEM"))

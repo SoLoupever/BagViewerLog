@@ -14,7 +14,7 @@ local HELP = {
 function ns.UI.SearchBox(parent, cfg)
     local box = ns.UI.EditBox(parent, 26, 60)
 
-    local hint = box:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+    local hint = ns.UI.Font(box:CreateFontString(nil, "OVERLAY", "GameFontDisable"))
     hint:SetPoint("LEFT", 8, 0)
     hint:SetText(ns.L(cfg.hintKey))
 

@@ -130,6 +130,8 @@ ns.locales["deDE"] = {
     APPEARANCE_PERCENT_FMT = "%d%%",
     THEME_BAGVIEWERLOG     = "BagViewerLog",
     THEME_BLIZZARD         = "Blizzard",
+    THEME_ELVUI            = "ElvUI",
+    THEME_ELLESMEREUI      = "EllesmereUI",
 
     SEARCH_PLACEHOLDER = "Suchen...",
     SEARCH_CLEAR = "Suche löschen",

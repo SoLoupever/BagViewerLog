@@ -52,6 +52,7 @@ local function GetTypeButton(i)
     if not b then
         b = ns.UI.Button(frame, 110, 26, "")
         b:SetScript("OnLeave", function(s) Highlight(s, s.selected) end)
+        b.bvlPaint = function(s) Highlight(s, s.selected) end
         b:SetScript("OnClick", function(s) SwitchType(s.typeID) end)
         typeBtns[i] = b
     end
@@ -161,9 +162,9 @@ local function Build()
     frame:Hide()
     table.insert(UISpecialFrames, "BagViewerLogBankFrame")
 
-    local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    local title = ns.UI.Font(frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge"))
     title:SetPoint("TOP", frame, "TOP", 0, -20)
-    title:SetTextColor(C.accent[1], C.accent[2], C.accent[3], 1)
+    ns.UI.Tint(title, "SetTextColor", "heading")
     title:SetText(ns.L("BANK_TITLE"))
 
     local close = ns.UI.Button(frame, 26, 26, "X")
@@ -212,9 +213,9 @@ local function Build()
     grip:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, PAD)
     ApplySize()
 
-    emptyText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    emptyText = ns.UI.Font(frame:CreateFontString(nil, "OVERLAY", "GameFontNormal"))
     emptyText:SetPoint("CENTER", frame, "CENTER", 0, 0)
-    emptyText:SetTextColor(C.textDim[1], C.textDim[2], C.textDim[3], 1)
+    ns.UI.Tint(emptyText, "SetTextColor", "textDim")
     emptyText:SetText(ns.L("BANK_NO_TABS"))
 
     frame:SetScript("OnShow", function()

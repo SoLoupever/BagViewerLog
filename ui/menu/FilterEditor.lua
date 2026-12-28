@@ -84,7 +84,7 @@ local function Head(text, y)
     nHeads = nHeads + 1
     local fs = heads[nHeads]
     if not fs then
-        fs = content:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        fs = ns.UI.Font(content:CreateFontString(nil, "OVERLAY", "GameFontNormal"))
         heads[nHeads] = fs
     end
     fs:ClearAllPoints()
@@ -241,24 +241,24 @@ local function Build(page)
     frame:EnableMouse(true)
     frame:Hide()
 
-    title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    title = ns.UI.Font(frame:CreateFontString(nil, "OVERLAY", "GameFontNormal"))
     title:SetPoint("TOPLEFT", PAD, -16)
     title:SetPoint("TOPRIGHT", -(PAD + 34), -16)
     title:SetJustifyH("LEFT")
     title:SetWordWrap(false)
-    title:SetTextColor(C.accent[1], C.accent[2], C.accent[3], 1)
+    ns.UI.Tint(title, "SetTextColor", "heading")
 
     local close = ns.UI.Button(frame, 26, 26, "X")
     close:SetPoint("TOPRIGHT", -PAD, -10)
     close:SetScript("OnClick", function() frame:Hide() end)
 
-    local hint = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    local hint = ns.UI.Font(frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
     hint:SetPoint("TOPLEFT", PAD, -42)
     hint:SetPoint("TOPRIGHT", -PAD, -42)
     hint:SetJustifyH("LEFT")
     hint:SetJustifyV("TOP")
     hint:SetHeight(44)
-    hint:SetTextColor(C.textDim[1], C.textDim[2], C.textDim[3], 1)
+    ns.UI.Tint(hint, "SetTextColor", "textDim")
     hint:SetText(ns.L("FILTER_HINT"))
 
     local scroll = ns.UI.ScrollFrame(frame)
@@ -268,9 +268,9 @@ local function Build(page)
     content:SetSize(CONTENT_W, 1)
     scroll:SetScrollChild(content)
 
-    fields.minLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    fields.minLbl = ns.UI.Font(content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
     fields.minLbl:SetText(ns.L("FILTER_MIN"))
-    fields.maxLbl = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    fields.maxLbl = ns.UI.Font(content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
     fields.maxLbl:SetText(ns.L("FILTER_MAX"))
 
     local function ApplyRange(box, which)
@@ -290,11 +290,11 @@ local function Build(page)
         if text ~= ((f and f.name) or "") then ns.Filter.SetName(catID, text) end
     end)
 
-    status = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    status = ns.UI.Font(frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
     status:SetPoint("BOTTOMLEFT", PAD, PAD + 8)
     status:SetPoint("BOTTOMRIGHT", -(PAD + 120), PAD + 8)
     status:SetJustifyH("LEFT")
-    status:SetTextColor(C.textDim[1], C.textDim[2], C.textDim[3], 1)
+    ns.UI.Tint(status, "SetTextColor", "textDim")
     status:SetText(ns.L("FILTER_NONE"))
 
     clearBtn = ns.UI.Button(frame, 112, 26, ns.L("FILTER_CLEAR"))

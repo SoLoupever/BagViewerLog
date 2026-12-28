@@ -32,7 +32,7 @@ local function Grip(row)
             local t = row:CreateTexture(nil, "ARTWORK")
             t:SetSize(2, 2)
             t:SetPoint("LEFT", 9 + col * 4, (1 - line) * 4)
-            t:SetColorTexture(C.textDim[1], C.textDim[2], C.textDim[3], 1)
+            ns.UI.Tint(t, "SetColorTexture", "textDim")
         end
     end
 end
@@ -76,15 +76,15 @@ function ns.UI.NewCategoryList(parent, cfg)
     local drag, ghost
     local query = ""   -- recherche en cours (repliée) ; vide = liste complète
 
-    local empty = scroll:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local empty = ns.UI.Font(scroll:CreateFontString(nil, "OVERLAY", "GameFontNormal"))
     empty:SetPoint("TOP", scroll, "TOP", 0, -12)
-    empty:SetTextColor(C.textDim[1], C.textDim[2], C.textDim[3], 1)
+    ns.UI.Tint(empty, "SetTextColor", "textDim")
     empty:SetText(ns.L("MENU_SEARCH_NONE"))
     empty:Hide()
 
     local indicator = content:CreateTexture(nil, "OVERLAY")
     indicator:SetHeight(2)
-    indicator:SetColorTexture(C.accent[1], C.accent[2], C.accent[3], 1)
+    ns.UI.Tint(indicator, "SetColorTexture", "accent")
     indicator:Hide()
 
     -- ── Glisser-déposer ───────────────────────────────────────────
@@ -170,7 +170,7 @@ function ns.UI.NewCategoryList(parent, cfg)
             ghost = ns.UI.Flat(UIParent, "inner", "border")
             ghost:SetFrameStrata("TOOLTIP")
             ghost:SetSize(170, ROW_H - 4)
-            ghost.label = ghost:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+            ghost.label = ns.UI.Font(ghost:CreateFontString(nil, "OVERLAY", "GameFontNormal"))
             ghost.label:SetPoint("LEFT", 8, 0)
         end
         drag = { row = row, id = row.id, parent = row.parentID }
@@ -199,12 +199,12 @@ function ns.UI.NewCategoryList(parent, cfg)
         r.count = ns.UI.OptionsKit.Pill(r)
         r.count:SetPoint("RIGHT", r.up, "LEFT", -8, 0)
 
-        r.label = r:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        r.label = ns.UI.Font(r:CreateFontString(nil, "OVERLAY", "GameFontNormal"))
         r.label:SetPoint("LEFT", 26, 0)
         r.label:SetPoint("RIGHT", r.count, "LEFT", -6, 0)
         r.label:SetJustifyH("LEFT")
         r.label:SetWordWrap(false)
-        r.label:SetTextColor(C.text[1], C.text[2], C.text[3], 1)
+        ns.UI.Tint(r.label, "SetTextColor", "text")
         for _, b in ipairs({ r.up, r.down }) do
             b:SetScript("OnClick", function(s) cfg.onMove(s:GetParent().id, s.dir) end)
             b:SetScript("OnEnter", function(s)

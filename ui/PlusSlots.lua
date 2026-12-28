@@ -18,10 +18,10 @@ local function Create(parent, size)
     b:SetSize(size, size)
     b:RegisterForClicks("LeftButtonUp")
 
-    local plus = b:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
+    local plus = ns.UI.Font(b:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge"))
     plus:SetPoint("CENTER", 0, 1)
     plus:SetText("+")
-    plus:SetTextColor(C.accent[1], C.accent[2], C.accent[3], 1)
+    ns.UI.Tint(plus, "SetTextColor", "accent")
 
     b:SetScript("OnClick", Drop)
     b:SetScript("OnReceiveDrag", Drop)

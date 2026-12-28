@@ -2,7 +2,6 @@ local addonName, ns = ...
 
 -- Option : sac compact.
 
-local C = ns.UI.Colors
 
 local COLS, ROWS, CELL, GAP = 4, 3, 8, 3
 
@@ -17,7 +16,7 @@ local function Preview(box)
             t:SetPoint("CENTER", box, "CENTER",
                 -w / 2 + CELL / 2 + col * (CELL + GAP),
                 h / 2 - CELL / 2 - row * (CELL + GAP))
-            t:SetColorTexture(C.accentBg[1], C.accentBg[2], C.accentBg[3], 1)
+            ns.UI.Tint(t, "SetColorTexture", "accentBg")
         end
     end
 end

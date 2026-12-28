@@ -30,7 +30,7 @@ function ns.UI.BankMoneyFooter.New(parent, anchor)
         if bankType then Toggle("BANK_MONEY_WITHDRAW", "BANK_MONEY_DEPOSIT", bankType) end
     end)
 
-    local money = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    local money = ns.UI.Font(parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight"))
     money:SetPoint("LEFT", withdraw, "RIGHT", 12, 0)
 
     local function Refresh()

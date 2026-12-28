@@ -3,7 +3,6 @@ local addonName, ns = ...
 -- Onglet Général : une carte par option du registre (ui/options/Registry.lua),
 -- aperçu optionnel à gauche, interrupteur à droite.
 
-local C = ns.UI.Colors
 local K = ns.UI.OptionsKit
 
 local PAD, CARD_H, GAP, PREVIEW = 16, 84, 10, 56
@@ -46,9 +45,9 @@ local function CreateCard(page, def, i)
     end
     right:SetPoint("RIGHT", -18, 0)
 
-    local label = r:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    local label = ns.UI.Font(r:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge"))
     label:SetPoint("TOPLEFT", textX, -16)
-    label:SetTextColor(C.text[1], C.text[2], C.text[3], 1)
+    ns.UI.Tint(label, "SetTextColor", "text")
     label:SetText(ns.L(def.labelKey))
 
     local desc = K.Desc(r, ns.L(def.descKey))

@@ -87,9 +87,9 @@ local function Build()
     frame:Hide()
     table.insert(UISpecialFrames, "BagViewerLogHistoryFrame")
 
-    title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    title = ns.UI.Font(frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge"))
     title:SetPoint("TOP", frame, "TOP", 0, -20)
-    title:SetTextColor(C.accent[1], C.accent[2], C.accent[3], 1)
+    ns.UI.Tint(title, "SetTextColor", "heading")
 
     local close = ns.UI.Button(frame, 26, 26, "X")
     close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PAD, -10)
@@ -101,6 +101,7 @@ local function Build()
         b:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + (i - 1) * 116, -44)
         b.viewID = def.id
         b:SetScript("OnLeave", function(s) Highlight(s, s.selected) end)
+        b.bvlPaint = function(s) Highlight(s, s.selected) end
         b:SetScript("OnClick", function(s)
             curView = s.viewID
             ClearSearch()
@@ -140,9 +141,9 @@ local function Build()
         cols = COLS, prefix = "history:", refresh = Layout,
     })
 
-    emptyText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    emptyText = ns.UI.Font(frame:CreateFontString(nil, "OVERLAY", "GameFontNormal"))
     emptyText:SetPoint("CENTER", frame, "CENTER", 0, 0)
-    emptyText:SetTextColor(C.textDim[1], C.textDim[2], C.textDim[3], 1)
+    ns.UI.Tint(emptyText, "SetTextColor", "textDim")
 
     frame:SetScript("OnShow", function()
         ns.History.SetActive(true)

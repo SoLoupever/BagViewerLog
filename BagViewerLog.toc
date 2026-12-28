@@ -5,6 +5,7 @@
 ## Author: SoLoup_ever
 ## Version: 0.9.2
 ## RequiredDeps: ViewerLog, ViewerLog_Items
+## OptionalDeps: ElvUI, EllesmereUI, CanIMogIt
 ## IconTexture: Interface\AddOns\BagViewerLog\Assets\BVL_Logo.blp
 
 ## X-Curse-Project-ID:1791933
@@ -90,6 +91,9 @@ ui\Movable.lua
 ui\ScrollBar.lua
 ui\themes\BagViewerLog.lua
 ui\themes\Blizzard.lua
+ui\HostTheme.lua
+ui\themes\ElvUI.lua
+ui\themes\EllesmereUI.lua
 ui\Registry.lua
 ui\options\Registry.lua
 ui\options\Kit.lua
@@ -102,6 +106,7 @@ ui\badges\Reagent.lua
 ui\badges\Lock.lua
 ui\LockGuard.lua
 ui\ItemButtons.lua
+ui\CanIMogIt.lua
 ui\DropZone.lua
 ui\buttons\Guild.lua
 ui\buttons\History.lua

@@ -15,7 +15,7 @@ local cards = {}
 local slider, valueText, fill, sliderW
 
 local function MarkThemes()
-    local cur = ns.Appearance.GetTheme()
+    local cur = ns.UI.CurrentTheme().id
     for i = 1, #cards do
         local b = cards[i]
         b.selected = b.themeID == cur
@@ -35,6 +35,7 @@ end
 
 local function Refresh()
     MarkThemes()
+    for i = 1, #cards do cards[i].paintPreview() end
     local v = ns.Appearance.GetOpacity()
     slider:SetValue(v)
     ShowOpacity(v)
@@ -49,27 +50,32 @@ local function Header(page, y, labelKey, descKey)
     return label
 end
 
--- Mini-fenêtre aux couleurs du thème.
+-- Mini-fenêtre aux couleurs du thème, relues à chaque Refresh (thèmes adaptatifs).
 local function BuildPreview(card, def)
     local pv = ns.UI.Flat(card, "bg", "border")
-    pv:SetBackdropColor(def.bg[1], def.bg[2], def.bg[3], 1)
-    pv:SetBackdropBorderColor(def.border[1], def.border[2], def.border[3], 1)
     pv:SetPoint("TOPLEFT", 8, -8)
     pv:SetPoint("TOPRIGHT", -8, -8)
     pv:SetHeight(PREVIEW_H)
 
-    local ac = def.accent or C.accent
     local bar = pv:CreateTexture(nil, "ARTWORK")
     bar:SetSize(90, 5)
     bar:SetPoint("TOP", 0, -10)
-    bar:SetColorTexture(ac[1], ac[2], ac[3], 1)
 
+    local slots = {}
     for i = 0, 7 do
         local row, col = i < 5 and 0 or 1, i < 5 and i or i - 5
         local slot = pv:CreateTexture(nil, "ARTWORK")
         slot:SetSize(12, 12)
         slot:SetPoint("TOPLEFT", 12 + col * 17, -28 - row * 17)
-        slot:SetColorTexture(ac[1], ac[2], ac[3], 0.3)
+        slots[#slots + 1] = slot
+    end
+
+    function card.paintPreview()
+        local bg, bd, ac = def.bg, def.border, def.accent
+        pv:SetBackdropColor(bg[1], bg[2], bg[3], 1)
+        pv:SetBackdropBorderColor(bd[1], bd[2], bd[3], 1)
+        bar:SetColorTexture(ac[1], ac[2], ac[3], 1)
+        for i = 1, #slots do slots[i]:SetColorTexture(ac[1], ac[2], ac[3], 0.3) end
     end
 end
 
@@ -85,16 +91,16 @@ local function BuildThemes(page)
         b.themeID = def.id
         BuildPreview(b, def)
 
-        local name = b:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        local name = ns.UI.Font(b:CreateFontString(nil, "OVERLAY", "GameFontNormal"))
         name:SetPoint("BOTTOMLEFT", 10, 10)
-        name:SetTextColor(C.text[1], C.text[2], C.text[3], 1)
+        ns.UI.Tint(name, "SetTextColor", "text")
         name:SetText(ns.L(def.labelKey))
 
         b.check = b:CreateTexture(nil, "OVERLAY")
         b.check:SetSize(18, 18)
         b.check:SetPoint("BOTTOMRIGHT", -8, 6)
         b.check:SetTexture(CHECK)
-        b.check:SetVertexColor(C.accent[1], C.accent[2], C.accent[3], 1)
+        ns.UI.Tint(b.check, "SetVertexColor", "accent")
 
         b:SetScript("OnEnter", function(s)
             if not s.selected then s:SetBackdropBorderColor(C.btnHoverBorder[1], C.btnHoverBorder[2], C.btnHoverBorder[3], 1) end
@@ -108,9 +114,9 @@ end
 local function BuildSlider(page)
     Header(page, OPACITY_Y, "APPEARANCE_OPACITY", "APPEARANCE_OPACITY_DESC")
 
-    valueText = page:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    valueText = ns.UI.Font(page:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge"))
     valueText:SetPoint("TOPRIGHT", page, "TOPRIGHT", -PAD, -OPACITY_Y)
-    valueText:SetTextColor(C.accentLight[1], C.accentLight[2], C.accentLight[3], 1)
+    ns.UI.Tint(valueText, "SetTextColor", "accentLight")
 
     sliderW = page:GetWidth() - PAD * 2
     slider = ns.UI.Flat(page, "inner", "innerBorder", "Slider")
@@ -124,7 +130,7 @@ local function BuildSlider(page)
     fill = slider:CreateTexture(nil, "ARTWORK")
     fill:SetPoint("TOPLEFT", 1, -1)
     fill:SetPoint("BOTTOMLEFT", 1, 1)
-    fill:SetColorTexture(C.primary[1], C.primary[2], C.primary[3], 1)
+    ns.UI.Tint(fill, "SetColorTexture", "primary")
 
     local thumb = slider:CreateTexture(nil, "OVERLAY")
     thumb:SetColorTexture(1, 1, 1, 1)

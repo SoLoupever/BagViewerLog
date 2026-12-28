@@ -2,7 +2,7 @@ local addonName, ns = ...
 
 -- Thème BagViewerLog : fond uni, liseré doré, défilement bleu ciel.
 
-local C = ns.UI.Colors
+local C = ns.UI.DefaultColors
 
 ns.UI.RegisterTheme({
     id = "bagviewerlog", order = 1, labelKey = "THEME_BAGVIEWERLOG",

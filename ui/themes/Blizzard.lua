@@ -2,7 +2,7 @@ local addonName, ns = ...
 
 -- Thème Blizzard : bordure de boîte de dialogue native, fond gris uni, défilement doré.
 
-local C = ns.UI.Colors
+local C = ns.UI.DefaultColors
 
 ns.UI.RegisterTheme({
     id = "blizzard", order = 2, labelKey = "THEME_BLIZZARD",

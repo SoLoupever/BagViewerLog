@@ -39,7 +39,7 @@ function ns.UI.GuildFooter.New(parent, onBlizzard)
     withdraw:SetPoint("LEFT", deposit, "RIGHT", 6, 0)
     withdraw:SetScript("OnClick", function() Toggle("GUILDBANK_WITHDRAW", "GUILDBANK_DEPOSIT") end)
 
-    local money = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    local money = ns.UI.Font(parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight"))
     money:SetPoint("LEFT", withdraw, "RIGHT", 12, 0)
 
     function F.Update()

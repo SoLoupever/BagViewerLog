@@ -3,7 +3,6 @@ local addonName, ns = ...
 -- Fenêtre du lien Discord : lien pré-sélectionné, prêt pour Ctrl+C
 -- (aucune API pour ouvrir une URL). ns.UI.DiscordDialog.Show()
 
-local C = ns.UI.Colors
 local K = ns.UI.OptionsKit
 
 local LINK = "https://discord.gg/2gfEKGAT46"
@@ -24,9 +23,9 @@ local function Build()
     _G["BagViewerLogDiscord"] = frame
     table.insert(UISpecialFrames, "BagViewerLogDiscord")
 
-    title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    title = ns.UI.Font(frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge"))
     title:SetPoint("TOP", 0, -14)
-    title:SetTextColor(C.text[1], C.text[2], C.text[3], 1)
+    ns.UI.Tint(title, "SetTextColor", "text")
 
     hint = K.Desc(frame, "")
     hint:SetPoint("TOPLEFT", PAD, -42)
@@ -42,6 +41,7 @@ local function Build()
     edit:SetPoint("BOTTOMRIGHT", -6, 0)
     edit:SetAutoFocus(false)
     edit:SetFontObject("ChatFontNormal")
+    ns.UI.Font(edit)
     edit:SetScript("OnEscapePressed", function(s) s:ClearFocus() end)
     edit:SetScript("OnEditFocusGained", function(s) s:HighlightText() end)
     -- lecture seule : toute saisie restaure le lien

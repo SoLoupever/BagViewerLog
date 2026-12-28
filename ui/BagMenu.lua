@@ -28,7 +28,7 @@ local function Row(i)
     r.check:SetPoint("LEFT", 2, 0)
     r.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
 
-    r.text = r:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    r.text = ns.UI.Font(r:CreateFontString(nil, "OVERLAY", "GameFontHighlight"))
     r.text:SetPoint("LEFT", 24, 0)
     r.text:SetPoint("RIGHT", -2, 0)
     r.text:SetJustifyH("LEFT")

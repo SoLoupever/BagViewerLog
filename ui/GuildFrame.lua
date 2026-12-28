@@ -6,7 +6,6 @@ local addonName, ns = ...
 -- Journal, infos et achat d'onglet : cadre Blizzard (événement
 -- GUILD_BLIZZARD_REQUESTED, géré par core/ReplaceGuild.lua).
 
-local C  = ns.UI.Colors
 local IB = ns.UI.NewItemButtons()
 
 local COLS, SLOT, GAP, PAD = 20, 37, 4, 12
@@ -54,9 +53,9 @@ local function Build()
     frame:Hide()
     table.insert(UISpecialFrames, "BagViewerLogGuildFrame")
 
-    title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    title = ns.UI.Font(frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge"))
     title:SetPoint("TOP", frame, "TOP", 0, -20)
-    title:SetTextColor(C.accent[1], C.accent[2], C.accent[3], 1)
+    ns.UI.Tint(title, "SetTextColor", "heading")
 
     local close = ns.UI.Button(frame, 26, 26, "X")
     close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PAD, -10)
@@ -79,9 +78,9 @@ local function Build()
         cols = COLS, prefix = "guild:", refresh = Layout, usePlus = true,
     })
 
-    emptyText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    emptyText = ns.UI.Font(frame:CreateFontString(nil, "OVERLAY", "GameFontNormal"))
     emptyText:SetPoint("CENTER", frame, "CENTER", 0, 0)
-    emptyText:SetTextColor(C.textDim[1], C.textDim[2], C.textDim[3], 1)
+    ns.UI.Tint(emptyText, "SetTextColor", "textDim")
     emptyText:SetText(ns.L("GUILD_NO_TABS"))
 
     frame:SetScript("OnShow", function()

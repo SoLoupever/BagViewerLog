@@ -5,7 +5,7 @@ local addonName, ns = ...
 ns.UI.RegisterWidget({
     id = "money", area = "footer", side = "right", order = 2,
     build = function(parent)
-        local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        local fs = ns.UI.Font(parent:CreateFontString(nil, "OVERLAY", "GameFontNormal"))
         fs:SetJustifyH("RIGHT")
 
         local shown

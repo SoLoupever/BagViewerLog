@@ -4,7 +4,6 @@ local addonName, ns = ...
 -- Les widgets viennent du registre (ui/Registry.lua), les données de
 -- ns.Inventory ; ce fichier ne connaît aucun widget en particulier.
 
-local C  = ns.UI.Colors
 local IB = ns.UI.ItemButtons
 
 -- Dimensions : profil "standard" ou "compact" (ui/metrics/), voir Apply.
@@ -87,6 +86,8 @@ local function Apply()
     curW = nil   -- recalculée au prochain Layout
     frame:SetWidth(M.bodyX + (fixedW or M.contentW) + M.scrollW + M.pad)
     handle:SetHeight(M.titleH)
+    frame.bvlHeaderH = M.titleH - 4
+    ns.UI.RefreshSurface(frame)
 
     title:ClearAllPoints()
     title:SetPoint("TOP", frame, "TOP", 0, -M.titleTextY)
@@ -137,8 +138,8 @@ local function Build()
     -- Par défaut collé en bas à droite ; la hauteur est fixée par Layout.
     handle = ns.UI.Movable.Attach(frame, "bag", "BOTTOMRIGHT", 0, 0)
 
-    title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    title:SetTextColor(C.accent[1], C.accent[2], C.accent[3], 1)
+    title = ns.UI.Font(frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge"))
+    ns.UI.Tint(title, "SetTextColor", "heading")
     local class = select(2, UnitClass("player"))
     local color = class and RAID_CLASS_COLORS[class]
     local name  = UnitName("player")
