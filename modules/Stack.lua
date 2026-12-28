@@ -1,7 +1,7 @@
 local addonName, ns = ...
 
 -- Armes / armures identiques (même lien) : un seul bouton, le nombre de
--- copies est affiché dans le compteur de l'objet.
+-- copies est affiché dans le compteur de l'objet. Une copie verrouillée reste à part.
 
 local CLASSES = {
     [Enum.ItemClass.Weapon] = true,
@@ -31,7 +31,7 @@ local function Merge(list)
     for r = 1, n do
         local item = list[r]
         local first
-        if item.link and CLASSES[item.classID] then
+        if item.link and CLASSES[item.classID] and not ns.Lock.Is(item) then
             local k = Key(item.link)
             first = seen[k]
             if first then

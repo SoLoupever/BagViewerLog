@@ -186,4 +186,15 @@ ns.locales["deDE"] = {
     CAT_FREE           = "Leer",
 
     KEYSTONE_LEVEL_FMT = "+%d",
+
+    HISTORY_SEARCH_PLACEHOLDER = "Alle Charaktere durchsuchen...",
+    HISTORY_SEARCH_TITLE       = "Suche: alle Charaktere",
+    HISTORY_SEARCH_LIMIT_FMT   = "Suche: erste %d Ergebnisse",
+    HISTORY_SEARCH_NONE        = "Keine Gegenstände gefunden",
+    HISTORY_SEARCH_HELP_CHAR   = "Anfang eines Charakternamens (3 Buchstaben): nur dessen Gegenstände",
+    OPT_LOCK                   = "Gegenstände sperren",
+    OPT_LOCK_DESC              = "Alt + Linksklick auf einen Gegenstand, um ihn zu sperren oder zu entsperren. Ein gesperrter Gegenstand wird weder per Rechtsklick noch beim Verkauf einer Kategorie verkauft.",
+    LOCK_BLOCKED               = "Gegenstand gesperrt: Alt + Linksklick zum Entsperren",
+    CHAR_SEARCH_PLACEHOLDER    = "Charakter suchen...",
+    CHAR_SEARCH_NONE           = "Kein Charakter gefunden",
 }

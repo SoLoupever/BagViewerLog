@@ -10,7 +10,7 @@ local IB = ns.UI.ItemButtons
 -- Dimensions : profil "standard" ou "compact" (ui/metrics/), voir Apply.
 local M
 local frame, content, Grid, Layout
-local curW   -- largeur de grille appliquée
+local curW, curG   -- largeurs de grille et de barre de défilement appliquées
 local fixedW, capH   -- largeur imposée et hauteur max (taille choisie, ns.Resize)
 local title, titleArea, toolbar, footer, scroll, sidebar, handle
 
@@ -65,14 +65,16 @@ function Layout()
     content:SetHeight(contentH)
     -- La largeur suit la rangée la plus large (minimum du profil).
     local w = fixedW or math.min(math.max(usedW, M.minContentW), M.contentW)
-    if w ~= curW then
-        curW = w
-        content:SetWidth(w)
-        frame:SetWidth(M.bodyX + w + M.scrollW + M.pad)
-    end
     -- La fenêtre suit le contenu, plafonnée (profil, écran).
-    frame:SetHeight(math.min(math.max(contentH + M.topChrome + M.bottomChrome, M.minHeight or 0),
-                             capH or math.huge, UIParent:GetHeight()))
+    local total = math.max(contentH + M.topChrome + M.bottomChrome, M.minHeight or 0)
+    local cap = math.min(capH or math.huge, UIParent:GetHeight())
+    local g = ns.UI.ScrollGutter(scroll, total > cap + 1, M.scrollW, M.pad, M.bottomChrome)
+    if w ~= curW or g ~= curG then
+        curW, curG = w, g
+        content:SetWidth(w)
+        frame:SetWidth(M.bodyX + w + g + M.pad)
+    end
+    frame:SetHeight(math.min(total, cap))
 end
 
 -- Pose les zones selon le profil courant (construction, changement de mode).
@@ -213,6 +215,11 @@ end
 
 function ns.UI.Frame.GetFrame()
     return frame
+end
+
+-- Largeur occupée par la barre de défilement (0 si elle est masquée).
+function ns.UI.Frame.GetGutter()
+    return scroll and scroll.bvlGutter
 end
 
 function ns.UI.Frame.IsShown()

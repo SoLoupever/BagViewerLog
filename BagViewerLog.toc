@@ -48,6 +48,7 @@ modules\ItemLevel.lua
 modules\Reagent.lua
 modules\Keystone.lua
 modules\Tier.lua
+modules\Lock.lua
 modules\Vendor.lua
 modules\RemovedSlots.lua
 modules\Hearthstone.lua
@@ -76,6 +77,7 @@ modules\bank\Context.lua
 modules\history\Bags.lua
 modules\history\Bank.lua
 modules\history\Warband.lua
+modules\history\Search.lua
 
 ## ── UI ────────────────────────────────────────────────────────────
 ui\Theme.lua
@@ -97,6 +99,8 @@ ui\badges\ItemLevel.lua
 ui\badges\Keystone.lua
 ui\badges\Tier.lua
 ui\badges\Reagent.lua
+ui\badges\Lock.lua
+ui\LockGuard.lua
 ui\ItemButtons.lua
 ui\DropZone.lua
 ui\buttons\Guild.lua
@@ -133,6 +137,7 @@ ui\menu\ItemList.lua
 ui\menu\FilterEditor.lua
 ui\menu\ShareDialog.lua
 ui\menu\DiscordDialog.lua
+ui\options\Lock.lua
 ui\options\Discord.lua
 ui\options\General.lua
 ui\options\Categories.lua

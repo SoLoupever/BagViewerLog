@@ -4,6 +4,7 @@ local addonName, ns = ...
 -- Largeur : nombre de colonnes de la grille ; hauteur : plafond avant défilement.
 -- ns.UI.ResizeGrip.New(parent, cfg) : cfg = { frame = fn -> cadre,
 --   metrics = fn -> { id, bodyX, scrollW, pad, slot, gap, fitCols, minHeight },
+--   gutter = fn -> largeur occupée par la barre de défilement (0 si masquée),
 --   descKey = clé de l'infobulle }.
 
 local SIZE, H_STEP, MIN_H = 16, 20, 200
@@ -29,6 +30,7 @@ function ns.UI.ResizeGrip.New(parent, cfg)
 
     local frame, m, k
     local startX, startY, startW, startH
+    local hidden   -- part de scrollW absente de la largeur de départ
     local point, rel, relPoint, x0, y0
 
     local function Cursor()
@@ -43,7 +45,7 @@ function ns.UI.ResizeGrip.New(parent, cfg)
         local cell = m.slot + m.gap
 
         local maxCols = math.floor((UIParent:GetWidth() * k - chromeW + m.gap) / cell)
-        local cols = math.floor((startW + x - startX - chromeW + m.gap) / cell + 0.5)
+        local cols = math.floor((startW + hidden + x - startX - chromeW + m.gap) / cell + 0.5)
         cols = Clamp(cols, m.fitCols, math.max(maxCols, m.fitCols))
 
         local maxH = math.floor((startH + startY - y) / H_STEP + 0.5) * H_STEP
@@ -70,6 +72,7 @@ function ns.UI.ResizeGrip.New(parent, cfg)
         k = UIParent:GetEffectiveScale() / frame:GetEffectiveScale()
         startX, startY = Cursor()
         startW, startH = frame:GetWidth(), frame:GetHeight()
+        hidden = m.scrollW - (cfg.gutter() or m.scrollW)
         point, rel, relPoint, x0, y0 = frame:GetPoint()
         GameTooltip:Hide()
         g:SetScript("OnUpdate", OnUpdate)
@@ -101,6 +104,7 @@ ns.UI.RegisterWidget({
         return ns.UI.ResizeGrip.New(parent, {
             frame   = function() return ns.UI.Frame.GetFrame() end,
             metrics = function() return ns.UI.CurrentMetrics() end,
+            gutter  = function() return ns.UI.Frame.GetGutter() end,
             descKey = "RESIZE_DESC",
         })
     end,

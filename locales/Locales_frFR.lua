@@ -186,4 +186,15 @@ ns.locales["frFR"] = {
     CAT_FREE           = "Vide",
 
     KEYSTONE_LEVEL_FMT = "+%d",
+
+    HISTORY_SEARCH_PLACEHOLDER = "Rechercher sur tous les personnages...",
+    HISTORY_SEARCH_TITLE       = "Recherche : tous les personnages",
+    HISTORY_SEARCH_LIMIT_FMT   = "Recherche : %d premiers résultats",
+    HISTORY_SEARCH_NONE        = "Aucun objet trouvé",
+    HISTORY_SEARCH_HELP_CHAR   = "Début d'un nom de personnage (3 lettres) : ses objets uniquement",
+    OPT_LOCK                   = "Verrouillage d'objets",
+    OPT_LOCK_DESC              = "Alt + clic gauche sur un objet pour le verrouiller ou le déverrouiller. Un objet verrouillé n'est vendu ni au clic droit, ni par la vente d'une catégorie.",
+    LOCK_BLOCKED               = "Objet verrouillé : Alt + clic gauche pour le déverrouiller",
+    CHAR_SEARCH_PLACEHOLDER    = "Rechercher un personnage...",
+    CHAR_SEARCH_NONE           = "Aucun personnage trouvé",
 }

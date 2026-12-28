@@ -9,13 +9,14 @@ local addonName, ns = ...
 local GetItemClassInfo = C_Item.GetItemClassInfo
 local GetItemSubClassInfo = C_Item.GetItemSubClassInfo
 local GetItemInfoInstant = C_Item.GetItemInfoInstant
+local GetItemNameByID = C_Item.GetItemNameByID
 
 local MAX_QUALITY = 8
 local SUB_STEP = 100
 
 local query = ""
 local terms = {}      -- { test = fn(entry) -> bool|nil, neg = bool }
-local names = {}      -- lien -> nom replié, ou false ; vidé hors recherche
+local names = {}      -- lien | itemID -> nom replié, ou false ; vidé hors recherche
 local classNames, subNames, slotNames, catNames = {}, {}, {}, {}
 
 -- ── Repli de texte ────────────────────────────────────────────────
@@ -129,12 +130,16 @@ local function CategoryName(entry)
     return n
 end
 
-local function NameOf(link)
-    local n = names[link]
-    if n == nil then
-        local raw = link:match("%[(.-)%]")
+-- Nom replié (lien, sinon itemID) ; false si inconnu, relu plus tard.
+local function NameOf(e)
+    local key = e.link or e.id
+    if not key then return false end
+    local n = names[key]
+    if not n then
+        local raw = e.link and e.link:match("%[(.-)%]")
+        if not raw or raw == "" then raw = e.id and GetItemNameByID(e.id) end
         n = raw and Fold(raw) or false
-        names[link] = n
+        names[key] = n
     end
     return n
 end
@@ -185,14 +190,13 @@ local BUILD = {
 -- Mot simple : nom contenant le texte. nil si le nom est inconnu (objet ignoré).
 local function NameTest(word)
     return function(e)
-        local link = e.link
-        local n = link and NameOf(link)
+        local n = NameOf(e)
         if not n then return nil end
         return n:find(word, 1, true) ~= nil
     end
 end
 
--- Renvoie test, neg ; nil pour un terme incomplet (ex. "q:" en cours de frappe).
+-- Renvoie test, neg, mot simple | nil ; nil pour un terme incomplet (ex. "q:" en cours de frappe).
 local function Compile(token)
     local neg = false
     if #token > 1 and token:sub(1, 1) == "-" then
@@ -204,7 +208,17 @@ local function Compile(token)
         if value == "" then return nil end
         return build(value) or function() return false end, neg
     end
-    return NameTest(token), neg
+    return NameTest(token), neg, token
+end
+
+-- Remplit out ({ test, neg, word }) depuis un texte replié ; le renvoie.
+local function Parse(text, out)
+    wipe(out)
+    for token in text:gmatch("%S+") do
+        local test, neg, word = Compile(token)
+        if test then out[#out + 1] = { test = test, neg = neg, word = word } end
+    end
+    return out
 end
 
 ns.Search = {}
@@ -213,15 +227,8 @@ function ns.Search.Set(text)
     text = Fold(strtrim(text or ""))
     if text == query then return end
     query = text
-    wipe(terms)
-    if text == "" then
-        wipe(names)
-    else
-        for token in text:gmatch("%S+") do
-            local test, neg = Compile(token)
-            if test then terms[#terms + 1] = { test = test, neg = neg } end
-        end
-    end
+    Parse(text, terms)
+    if text == "" then wipe(names) end
     ns.Fire("SEARCH_CHANGED", query)
 end
 
@@ -234,6 +241,29 @@ function ns.Search.Matches(entry)
         local ok = t.test(entry)
         if ok ~= nil then
             if t.neg then ok = not ok end
+            if not ok then return false end
+        end
+    end
+    return true
+end
+
+-- Recherche indépendante de celle du sac (historique).
+ns.Search.Fold = Fold
+
+function ns.Search.Parse(text)
+    text = Fold(strtrim(text or ""))
+    if text == "" and query == "" then wipe(names) end
+    return Parse(text, {})
+end
+
+-- list : termes de Parse. skip[i] : terme déjà satisfait. Contrairement à
+-- Matches, un objet au nom inconnu ne correspond pas.
+function ns.Search.Test(list, entry, skip)
+    for i = 1, #list do
+        if not skip[i] then
+            local ok = list[i].test(entry)
+            if ok == nil then return false end
+            if list[i].neg then ok = not ok end
             if not ok then return false end
         end
     end

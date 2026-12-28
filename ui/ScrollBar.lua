@@ -6,6 +6,7 @@ local addonName, ns = ...
 
 local BAR_W, THUMB_W, TRACK_W = 8, 6, 4
 local OFFSET_X, INSET, MIN_THUMB = 10, 2, 24
+local MIN_RANGE = 2   -- en dessous (arrondis de mise à l'échelle), tout est visible
 
 local bars = {}   -- toutes les barres créées
 
@@ -26,9 +27,25 @@ local function Paint(bar, force)
     PaintThumb(bar)
 end
 
+-- Colonne retirée (ns.UI.ScrollGutter) : tout est visible, quoi qu'en dise la
+-- plage du moteur, qui peut garder quelques pixels en trop.
+local function Unused(scroll)
+    return scroll.bvlGutter == 0
+end
+
 -- Hauteur du thumb proportionnelle à la part visible du contenu.
 local function Fit(scroll)
     local bar = scroll.ScrollBar
+    if Unused(scroll) then
+        bar:SetMinMaxValues(0, 0)   -- la molette ne décale plus rien
+        scroll:SetVerticalScroll(0)
+        bar:Hide()
+        return
+    end
+    if scroll:GetVerticalScrollRange() < MIN_RANGE then
+        bar:Hide()
+        return
+    end
     local h, view = bar:GetHeight(), scroll:GetHeight()
     if h <= 0 or view <= 0 then return end
     local ratio = view / (view + scroll:GetVerticalScrollRange())
@@ -67,6 +84,7 @@ local function Skin(scroll)
     bar:HookScript("OnLeave", function(s) s.bvlHover = false; PaintThumb(s) end)
     bar:HookScript("OnMouseDown", function(s) s.bvlDown = true; PaintThumb(s) end)
     bar:HookScript("OnMouseUp", function(s) s.bvlDown = false; PaintThumb(s) end)
+    bar:HookScript("OnShow", function(s) if Unused(scroll) then s:Hide() end end)
     bar:HookScript("OnSizeChanged", function() Fit(scroll) end)
     scroll:HookScript("OnScrollRangeChanged", Fit)
 
@@ -78,6 +96,18 @@ function ns.UI.ScrollFrame(parent)
     local scroll = CreateFrame("ScrollFrame", nil, parent, "UIPanelScrollFrameTemplate")
     Skin(scroll)
     return scroll
+end
+
+-- Colonne réservée à la barre, à droite de scroll : rendue à la fenêtre quand
+-- tout le contenu est visible (needed = false). right, bottom : marges du cadre.
+-- Renvoie la largeur occupée ; relue par la poignée (scroll.bvlGutter).
+function ns.UI.ScrollGutter(scroll, needed, width, right, bottom)
+    local g = needed and width or 0
+    scroll.bvlGutter = g
+    scroll:SetPoint("BOTTOMRIGHT", scroll:GetParent(), "BOTTOMRIGHT", -(right + g), bottom)
+    -- La plage ne change pas forcément : la barre est ajustée tout de suite.
+    Fit(scroll)
+    return g
 end
 
 ns.On("APPEARANCE_CHANGED", function()

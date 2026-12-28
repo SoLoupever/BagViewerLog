@@ -212,6 +212,7 @@ function ns.UI.NewItemButtons(withContext)
                 SetItemButtonDesaturated(btn, locked)
             end
         end
+        if native then ns.UI.LockGuard.Update(btn, ns.Lock.Is(entry)) end
         SetContext(btn, true)
         btn:SetMatchesSearch(ns.Search.Matches(entry))
         ns.UI.ApplyBadges(btn, entry)
@@ -222,6 +223,7 @@ function ns.UI.NewItemButtons(withContext)
         btn.mode, btn.sId, btn.sCount, btn.sLink, btn.sQuality = mode, nil, nil, nil, nil
         btn.sFree, btn.sReagent, btn.sLocked = nil, nil, nil
         if btn.kind.container then
+            ns.UI.LockGuard.Update(btn, false)
             btn:SetHasItem(nil)
             btn:UpdateCooldown(nil)
             SetNativeCount(btn, 0)
