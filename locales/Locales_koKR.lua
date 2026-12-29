@@ -199,4 +199,9 @@ ns.locales["koKR"] = {
     LOCK_BLOCKED               = "잠긴 아이템: Alt + 왼쪽 클릭으로 잠금 해제",
     CHAR_SEARCH_PLACEHOLDER    = "캐릭터 검색...",
     CHAR_SEARCH_NONE           = "캐릭터를 찾을 수 없습니다",
+    MONEY_OTHERS               = "다른 캐릭터의 골드",
+    MONEY_TOTAL                = "계정 합계",
+    MONEY_NONE                 = "골드 정보 없음: 다른 캐릭터로 한 번씩 접속하세요",
+    MONEY_NO_MODULE            = "ViewerLog_Monnaie 애드온이 필요합니다",
+    MONEY_SCROLL_FMT           = "마우스 휠로 스크롤 (%d-%d / %d)",
 }

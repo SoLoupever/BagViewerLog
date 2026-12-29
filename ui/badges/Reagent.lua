@@ -1,9 +1,9 @@
 local addonName, ns = ...
 
--- Fleur Blizzard des composants, coin haut-droit.
+-- Feuille des composants, coin haut-droit.
 
 ns.UI.RegisterBadge({
-    id = "reagent", atlas = "bags-icon-reagents", size = 14,
+    id = "reagent", texture = "Interface\\AddOns\\BagViewerLog\\Assets\\composants", size = 14,
     point = "TOPRIGHT", offsetX = -2, offsetY = -2,
     get = function(entry)
         return ns.Reagent.Is(entry) or nil

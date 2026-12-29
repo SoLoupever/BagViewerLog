@@ -199,4 +199,9 @@ ns.locales["enUS"] = {
     LOCK_BLOCKED               = "Item locked: Alt + left-click to unlock it",
     CHAR_SEARCH_PLACEHOLDER    = "Search a character...",
     CHAR_SEARCH_NONE           = "No character found",
+    MONEY_OTHERS               = "Gold on other characters",
+    MONEY_TOTAL                = "Account total",
+    MONEY_NONE                 = "No gold known yet: log in once on your other characters",
+    MONEY_NO_MODULE            = "The ViewerLog_Monnaie addon is required",
+    MONEY_SCROLL_FMT           = "Mouse wheel to scroll (%d-%d of %d)",
 }

@@ -199,4 +199,9 @@ ns.locales["zhTW"] = {
     LOCK_BLOCKED               = "物品已鎖定：Alt + 左鍵點擊解鎖",
     CHAR_SEARCH_PLACEHOLDER    = "搜尋角色...",
     CHAR_SEARCH_NONE           = "找不到角色",
+    MONEY_OTHERS               = "其他角色的金幣",
+    MONEY_TOTAL                = "帳號總計",
+    MONEY_NONE                 = "尚無金幣資料：請用其他角色各登入一次",
+    MONEY_NO_MODULE            = "需要 ViewerLog_Monnaie 插件",
+    MONEY_SCROLL_FMT           = "捲動滑鼠滾輪 (%d-%d / %d)",
 }

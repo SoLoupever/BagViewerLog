@@ -199,4 +199,9 @@ ns.locales["esMX"] = {
     LOCK_BLOCKED               = "Objeto bloqueado: Alt + clic izquierdo para desbloquearlo",
     CHAR_SEARCH_PLACEHOLDER    = "Buscar un personaje...",
     CHAR_SEARCH_NONE           = "Ningún personaje encontrado",
+    MONEY_OTHERS               = "Oro de otros personajes",
+    MONEY_TOTAL                = "Total de la cuenta",
+    MONEY_NONE                 = "Aún no se conoce oro: conéctate una vez con tus otros personajes",
+    MONEY_NO_MODULE            = "Se necesita el addon ViewerLog_Monnaie",
+    MONEY_SCROLL_FMT           = "Rueda del ratón para desplazar (%d-%d de %d)",
 }

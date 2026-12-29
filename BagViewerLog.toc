@@ -121,7 +121,9 @@ ui\widgets\BagsButton.lua
 ui\widgets\OptionsButton.lua
 ui\widgets\ViewList.lua
 ui\widgets\CloseButton.lua
+ui\MoneyPopup.lua
 ui\widgets\Money.lua
+ui\widgets\Currencies.lua
 ui\widgets\CharButton.lua
 ui\widgets\HistoryButton.lua
 ui\widgets\ResizeGrip.lua

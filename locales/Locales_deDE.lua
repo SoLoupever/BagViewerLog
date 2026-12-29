@@ -199,4 +199,9 @@ ns.locales["deDE"] = {
     LOCK_BLOCKED               = "Gegenstand gesperrt: Alt + Linksklick zum Entsperren",
     CHAR_SEARCH_PLACEHOLDER    = "Charakter suchen...",
     CHAR_SEARCH_NONE           = "Kein Charakter gefunden",
+    MONEY_OTHERS               = "Gold anderer Charaktere",
+    MONEY_TOTAL                = "Gesamt (Account)",
+    MONEY_NONE                 = "Noch kein Gold bekannt: Logge dich einmal mit deinen anderen Charakteren ein",
+    MONEY_NO_MODULE            = "Das Addon ViewerLog_Monnaie wird benötigt",
+    MONEY_SCROLL_FMT           = "Mausrad zum Scrollen (%d-%d von %d)",
 }

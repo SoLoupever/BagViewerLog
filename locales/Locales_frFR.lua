@@ -199,4 +199,9 @@ ns.locales["frFR"] = {
     LOCK_BLOCKED               = "Objet verrouillé : Alt + clic gauche pour le déverrouiller",
     CHAR_SEARCH_PLACEHOLDER    = "Rechercher un personnage...",
     CHAR_SEARCH_NONE           = "Aucun personnage trouvé",
+    MONEY_OTHERS               = "Or des autres personnages",
+    MONEY_TOTAL                = "Total du compte",
+    MONEY_NONE                 = "Aucun or connu : connecte-toi une fois avec tes autres personnages",
+    MONEY_NO_MODULE            = "L'addon ViewerLog_Monnaie est nécessaire",
+    MONEY_SCROLL_FMT           = "Molette pour défiler (%d-%d sur %d)",
 }
