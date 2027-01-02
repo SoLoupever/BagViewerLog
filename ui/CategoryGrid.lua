@@ -12,6 +12,7 @@ local addonName, ns = ...
 -- ni une vue qui refuse "bulk" ; les sous-catégories noBulk sont exclues.
 -- Dimensions : profil ns.UI.GetMetrics, changé par G.SetMetrics(m). Sans appel,
 -- profil standard avec cfg.cols colonnes.
+-- def.dropSlot : emplacement de dépôt propre au bloc, toujours affiché (PlusSlots).
 -- G.Render renvoie la hauteur et la largeur utilisées (le cadre s'y adapte).
 -- Emplacements libres : un seul bloc en bas, une icône par type de sac.
 
@@ -193,12 +194,16 @@ function ns.UI.NewCategoryGrid(cfg)
     end
 
     -- ── Rendu ─────────────────────────────────────────────────────
+    local function HasPlus(def)
+        return (Plus and def.dropSlot ~= nil) or (holding and not def.noAssign)
+    end
+
     local function Count(list, def)
-        return #list + ((holding and not def.noAssign) and 1 or 0)
+        return #list + (HasPlus(def) and 1 or 0)
     end
 
     -- Grille des objets (x0, y0 : coin haut-gauche ; cols colonnes), plus un
-    -- "+" si on tient un objet. Renvoie la hauteur utilisée.
+    -- "+" si le bloc en a un (HasPlus). Renvoie la hauteur utilisée.
     local function Grid(list, def, x0, y0, cols)
         local total = Count(list, def)
         local n = #list
@@ -211,7 +216,7 @@ function ns.UI.NewCategoryGrid(cfg)
                 widget = IB.Acquire(entry.bag, entry.slot)
                 IB.Set(widget, entry)
             else
-                widget = Plus.Acquire(content, def.id)
+                widget = Plus.Acquire(content, def.id, def.dropSlot)
             end
             widget:ClearAllPoints()
             widget:SetPoint("TOPLEFT", content, "TOPLEFT", x, py)
@@ -302,7 +307,7 @@ function ns.UI.NewCategoryGrid(cfg)
     end
 
     local function Visible(def, count)
-        return count > 0 or (holding and not def.noAssign)
+        return count > 0 or HasPlus(def)
     end
 
     local function Flush()

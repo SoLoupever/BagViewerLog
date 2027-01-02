@@ -3,43 +3,71 @@ local addonName, ns = ...
 -- Cadre du coffre de guilde : onglets et objets viennent de ns.Guild, les
 -- emplacements sont de vrais boutons (dépôt / retrait natifs). Vue fusionnée
 -- par catégories, ou filtrée sur un onglet (barre d'onglets).
+-- La hauteur suit le contenu ; taille réglable par la poignée.
 -- Journal, infos et achat d'onglet : cadre Blizzard (événement
 -- GUILD_BLIZZARD_REQUESTED, géré par core/ReplaceGuild.lua).
 
 local IB = ns.UI.NewItemButtons()
 
 local COLS, SLOT, GAP, PAD = 20, 37, 4, 12
+local MIN_COLS = 14   -- le pied (boutons, or, poignée) tient sur cette largeur
+local TAB_STEP = 88   -- pas des boutons d'onglets (ui/guild/TabBar.lua)
 local SCROLLBAR_W = 24
 local TOP_CHROME, BOTTOM_CHROME = 80, 52
 
-local CONTENT_W = COLS * SLOT + (COLS - 1) * GAP
+local function ContentW(cols) return cols * SLOT + (cols - 1) * GAP end
+local CONTENT_W = ContentW(COLS)
 local FRAME_W   = PAD * 2 + CONTENT_W + SCROLLBAR_W
+
+-- Dimensions vues par la poignée (ui/widgets/ResizeGrip.lua).
+local M = {
+    id = "guild", bodyX = PAD, scrollW = SCROLLBAR_W, pad = PAD,
+    slot = SLOT, gap = GAP, fitCols = MIN_COLS,
+}
 
 local frame, content, scroll, emptyText, title, Grid, tabBar, footer
 local keepInteraction = false
+local capH   -- hauteur max choisie (ns.Resize), nil : écran
+local gridCols, gridW = COLS, CONTENT_W   -- colonnes et largeur de grille affichées
 
 local function Title()
     local name = GetGuildInfo("player")
     title:SetText(name and ns.L("GUILD_TITLE_FMT"):format(name) or ns.L("GUILD_TITLE"))
 end
 
+-- Applique la taille choisie : colonnes (largeur) et hauteur max.
+local function ApplySize()
+    local cols, maxH = ns.Resize.Get(M.id)
+    cols = math.max(M.fitCols, cols or COLS)
+    capH = maxH
+    if cols == gridCols then return end
+    gridCols, gridW = cols, ContentW(cols)
+    content:SetWidth(gridW)
+    Grid.SetMetrics(ns.UI.GetMetrics("standard"), cols)
+end
+
 local function Layout()
     local snap = ns.Guild.Get()
     local tabs = ns.Guild.GetTabs()
-    local viewable = false
+    local shown = 0   -- onglets lisibles
     for i = 1, #tabs do
-        if tabs[i].canView then viewable = true break end
+        if tabs[i].canView then shown = shown + 1 end
     end
+    -- « Tous » et les onglets tiennent sur une rangée.
+    M.fitCols = math.max(MIN_COLS, math.ceil((shown + 1) * TAB_STEP / (SLOT + GAP)))
+    ApplySize()
 
     tabBar.Update(tabs, ns.Guild.GetFilter())
     footer.Update()
 
     local contentH = Grid.Render(snap, { holding = ns.Cursor.GetItemID() ~= nil })
     content:SetHeight(contentH)
-    emptyText:SetShown(not viewable)
-    local total, cap = contentH + TOP_CHROME + BOTTOM_CHROME, UIParent:GetHeight()
+    emptyText:SetShown(shown == 0)
+    -- La fenêtre suit le contenu, plafonnée à la hauteur choisie ou à l'écran.
+    local total = contentH + TOP_CHROME + BOTTOM_CHROME
+    local cap = math.min(capH or math.huge, UIParent:GetHeight())
     local g = ns.UI.ScrollGutter(scroll, total > cap + 1, SCROLLBAR_W, PAD, BOTTOM_CHROME)
-    frame:SetSize(PAD * 2 + CONTENT_W + g, math.min(total, cap))
+    frame:SetSize(PAD * 2 + gridW + g, math.min(total, cap))
 end
 
 local function Build()
@@ -78,6 +106,14 @@ local function Build()
         cols = COLS, prefix = "guild:", refresh = Layout, usePlus = true,
     })
 
+    local grip = ns.UI.ResizeGrip.New(frame, {
+        frame   = function() return frame end,
+        metrics = function() return M end,
+        gutter  = function() return scroll.bvlGutter end,
+        descKey = "BANK_RESIZE_DESC",
+    })
+    grip:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, PAD)
+
     emptyText = ns.UI.Font(frame:CreateFontString(nil, "OVERLAY", "GameFontNormal"))
     emptyText:SetPoint("CENTER", frame, "CENTER", 0, 0)
     ns.UI.Tint(emptyText, "SetTextColor", "textDim")
@@ -110,6 +146,10 @@ local function Build()
                           "ASSIGN_CHANGED", "CATEGORIES_CHANGED" }) do
         ns.On(ev, QueueLayout)
     end
+    -- Rendu immédiat : la poignée relit la taille du cadre juste après.
+    ns.On("RESIZE_CHANGED", function(id)
+        if id == M.id and frame:IsShown() then Layout() end
+    end)
 end
 
 -- ── API du cadre ──────────────────────────────────────────────────

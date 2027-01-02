@@ -14,6 +14,7 @@ local views, byId, sorted = {}, {}, nil
 local enabled = false
 local dirty = true
 local bags, main = {}, {}   -- sac -> emplacements ; sacs 0..4 réunis
+local pinned = {}           -- objets épinglés, sortis de leur sac à l'affichage
 
 ns.View = {}
 
@@ -64,51 +65,62 @@ end
 local function Add(e)
     local list = bags[e.bag]
     if not list then
-        list = { used = 0 }
+        list = { used = 0, total = 0 }
         bags[e.bag] = list
     end
-    list[#list + 1] = e
+    -- Les compteurs restent ceux du sac réel, objets épinglés compris.
+    list.total = list.total + 1
     if e.id then list.used = list.used + 1 end
+    if e.id and ns.Pinned.Is(e.id) then
+        pinned[#pinned + 1] = e
+    else
+        list[#list + 1] = e
+    end
 end
 
 -- Tous les emplacements (objets et vides) par sac, dans l'ordre.
 -- Recalculé seulement quand l'inventaire a changé.
--- Renvoie bags (bag -> liste) et main (sacs 0 à 4 réunis).
+-- Renvoie bags (bag -> liste), main (sacs 0 à 4 réunis) et pinned (épinglés,
+-- absents des deux autres).
 function ns.View.GetSlots(snap)
     if dirty then
         for _, list in pairs(bags) do
             wipe(list)
-            list.used = 0
+            list.used, list.total = 0, 0
         end
         wipe(main)
+        wipe(pinned)
         for _, list in pairs(snap.groups) do
             for i = 1, #list do Add(list[i]) end
         end
         for i = 1, #snap.free do Add(snap.free[i]) end
         for i = 1, #snap.freeReagent do Add(snap.freeReagent[i]) end
 
-        local usedMain = 0
+        ns.Pinned.Sort(pinned)
+
+        local usedMain, totalMain = 0, 0
         for bag = FIRST_BAG, LAST_BAG do
             local list = bags[bag]
             if not list then
-                list = { used = 0 }
+                list = { used = 0, total = 0 }
                 bags[bag] = list
             end
             table.sort(list, function(a, b) return a.slot < b.slot end)
             if bag < LAST_BAG then
                 for i = 1, #list do main[#main + 1] = list[i] end
                 usedMain = usedMain + list.used
+                totalMain = totalMain + list.total
             end
         end
-        main.used = usedMain
+        main.used, main.total = usedMain, totalMain
         dirty = false
     end
-    return bags, main
+    return bags, main, pinned
 end
 
 -- Texte du compteur d'en-tête : "utilisés / total".
 function ns.View.CountText(list)
-    return (list.used or 0) .. " / " .. #list
+    return (list.used or 0) .. " / " .. (list.total or #list)
 end
 
 ns.On("INVENTORY_CHANGED", function() dirty = true end)

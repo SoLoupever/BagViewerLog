@@ -3,7 +3,7 @@
 ## Notes: Modern bag replacement in the ViewerLog style
 ## Notes-frFR: Sac moderne au style ViewerLog
 ## Author: SoLoup_ever
-## Version: 0.9.2
+## Version: 1.0.8
 ## RequiredDeps: ViewerLog, ViewerLog_Items
 ## OptionalDeps: ElvUI, EllesmereUI, CanIMogIt
 ## IconTexture: Interface\AddOns\BagViewerLog\Assets\BVL_Logo.blp
@@ -50,6 +50,7 @@ modules\Reagent.lua
 modules\Keystone.lua
 modules\Tier.lua
 modules\Lock.lua
+modules\EasyDelete.lua
 modules\Vendor.lua
 modules\RemovedSlots.lua
 modules\Hearthstone.lua
@@ -64,6 +65,7 @@ modules\Resize.lua
 modules\Appearance.lua
 modules\CombinedBags.lua
 modules\BagFlags.lua
+modules\Pinned.lua
 modules\View.lua
 modules\views\Category.lua
 modules\views\OneBag.lua
@@ -145,6 +147,7 @@ ui\menu\FilterEditor.lua
 ui\menu\ShareDialog.lua
 ui\menu\DiscordDialog.lua
 ui\options\Lock.lua
+ui\options\EasyDelete.lua
 ui\options\Discord.lua
 ui\options\General.lua
 ui\options\Categories.lua

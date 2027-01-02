@@ -18,6 +18,19 @@ local function Reveal(gb)
     gb:SetScale(1)
 end
 
+-- Blizzard règle la largeur de deux fonds (titre de l'onglet, limite de retrait) sur
+-- celle de leur texte, mesurée à l'échelle minuscule : ils débordent de la fenêtre.
+-- Recalcul à l'échelle normale. Noms : cadre à mixin, puis ancien cadre (globales).
+local function FitBackground(label, bg)
+    if label and bg then bg:SetWidth(label:GetStringWidth() + 20) end
+end
+
+local function Refit(gb)
+    if gb.Update then gb:Update() elseif GuildBankFrame_Update then GuildBankFrame_Update() end
+    FitBackground(gb.TabTitle or GuildBankTabTitle, gb.TabTitleBG or GuildBankTabTitleBackground)
+    FitBackground(gb.LimitLabel or GuildBankLimitLabel, gb.TabLimitBG or GuildBankTabLimitBackground)
+end
+
 local function Hook(gb)
     hooked = true
 
@@ -43,6 +56,10 @@ local function Hook(gb)
         native = true
         Reveal(gb)
         ns.UI.Guild.Hide(true)
+        -- Image suivante : la nouvelle échelle est alors prise en compte par les textes.
+        C_Timer.After(0, function()
+            if native and gb:IsShown() then Refit(gb) end
+        end)
     end)
 end
 

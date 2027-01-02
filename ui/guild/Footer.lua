@@ -4,6 +4,7 @@ local addonName, ns = ...
 -- ns.UI.GuildFooter.New(parent, onBlizzard) -> { Update() }.
 
 local PAD = 12
+local GRIP_W = 20   -- poignée de redimensionnement, dans le coin bas droit
 
 local function Toggle(which, other)
     StaticPopup_Hide(other)
@@ -16,7 +17,7 @@ function ns.UI.GuildFooter.New(parent, onBlizzard)
     local F = {}
 
     local blizz = ns.UI.Button(parent, 160, 26, ns.L("GUILD_BLIZZARD"))
-    blizz:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -PAD, PAD)
+    blizz:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -(PAD + GRIP_W), PAD)
     blizz:SetScript("OnClick", onBlizzard)
     local hover = blizz:GetScript("OnEnter")
     blizz:SetScript("OnEnter", function(s)

@@ -112,6 +112,9 @@ ns.locales["frFR"] = {
     VIEW_BAG_3         = "Sac 3",
     VIEW_BAG_4         = "Sac 4",
     VIEW_REAGENT       = "Sac à composants",
+    VIEW_PINNED        = "Objets épinglés",
+    PIN_TIP            = "Dépose un objet ici pour l'épingler. Il reste dans son sac.",
+    UNPIN_TIP          = "Dépose l'objet ici pour le détacher.",
 
     OPTIONS_TITLE      = "Paramètres",
     OPTIONS_TAB_GENERAL = "Général",
@@ -149,7 +152,7 @@ ns.locales["frFR"] = {
 
     RESIZE_TIP         = "Redimensionner",
     RESIZE_DESC        = "Glisser pour changer la taille du sac. Clic droit : taille par défaut.",
-    BANK_RESIZE_DESC   = "Glisser pour changer la taille de la banque. Clic droit : taille par défaut.",
+    BANK_RESIZE_DESC   = "Glisser pour changer la taille de la fenêtre. Clic droit : taille par défaut.",
 
     HISTORY_TITLE      = "Historique",
     HISTORY_TITLE_FMT  = "Historique de %s",
@@ -197,6 +200,8 @@ ns.locales["frFR"] = {
     OPT_LOCK                   = "Verrouillage d'objets",
     OPT_LOCK_DESC              = "Alt + clic gauche sur un objet pour le verrouiller ou le déverrouiller. Un objet verrouillé n'est vendu ni au clic droit, ni par la vente d'une catégorie.",
     LOCK_BLOCKED               = "Objet verrouillé : Alt + clic gauche pour le déverrouiller",
+    OPT_EASY_DELETE            = "Suppression facile",
+    OPT_EASY_DELETE_DESC       = "Quand tu détruis un objet, la fenêtre de Blizzard n'affiche plus la consigne ni la case à remplir. Il ne reste plus qu'à cliquer sur Oui.",
     CHAR_SEARCH_PLACEHOLDER    = "Rechercher un personnage...",
     CHAR_SEARCH_NONE           = "Aucun personnage trouvé",
     MONEY_OTHERS               = "Or des autres personnages",
